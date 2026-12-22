@@ -382,7 +382,7 @@ const NS = {
     [!d.q8.rows.some(x => x.doc === false), d.q8.y ? d.q8.rows.length + ' बार - ' + d.q8.rows.map(x => `${x.from} से ${x.to}${x.doc ? '' : ', एंट्री नहीं'}`).join('; ') : 'नहीं खुला'],
     [!d.q9.y, d.q9.y ? `PME ${+d.q9.pme}, रिफ्रेशर ${+d.q9.ref}, कैंप ${+d.q9.camp}` : 'कोई नहीं']
   ]; };
-  const waText = d => `*नव संरक्षा: ${F.st.code}*\nदिनांक ${NS.dmy(F.date)} (00:00 से 24:00)\n\n` + brief(d).map((x, i) => `${i + 1}. ${TOPIC[i][0]}: ${x[1]}`).join('\n') + `\n\nभरने वाले: ${d.name}`;
+  const waText = d => `*${F.st.code} नव संरक्षा रिपोर्ट*\nदिनांक ${NS.dmy(F.date)} (00:00 से 24:00)\n\n` + brief(d).map((x, i) => `${i + 1}. ${TOPIC[i][0]}: ${x[1]}`).join('\n') + `\n\nभरने वाले: ${d.name}`;
   function review() {
     const d = ready();
     app.className = 'f';
@@ -393,8 +393,8 @@ const NS = {
   function form() {
     if (F.rev) return review();
     const reg = NS.dailyRegister(F.st.code, F.date), day = F.dates.find(x => x.d === F.date), dt = NS.dmy(F.date);
-    app.className = 'f';
-    app.innerHTML = `<header class="band"><div class="wrap slim">${F.back ? '<button type="button" data-back style="margin-bottom:12px">Back to dashboard</button>' : ''}<h1>${esc(F.st.code)} नव संरक्षा</h1><p class="dim">दैनिक स्टेशन सुरक्षा रिपोर्ट / Daily station safety report</p><p class="lab" style="margin-top:14px">किस तारीख की रिपोर्ट? <small>Report for which date?</small></p><div class="days">${F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}" aria-pressed="${x.d === F.date}">${NS.dmy(x.d)}<small>${x.sent ? '✓ भेजी जा चुकी' : 'बाकी है'}</small></button>`).join('')}</div></div></header>
+    app.className = 'f'; if (!F.back) document.title = F.st.code + ' Nav Sanraksha Report';
+    app.innerHTML = `<header class="band"><div class="wrap slim">${F.back ? '<button type="button" data-back style="margin-bottom:12px">Back to dashboard</button>' : ''}<h1>${esc(F.st.code)} नव संरक्षा रिपोर्ट</h1><p class="dim">${esc(F.st.code)} Nav Sanraksha Report</p><p class="lab" style="margin-top:14px">किस तारीख की रिपोर्ट? <small>Report for which date?</small></p><div class="days">${F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}" aria-pressed="${x.d === F.date}">${NS.dmy(x.d)}<small>${x.sent ? '✓ भेजी जा चुकी' : 'बाकी है'}</small></button>`).join('')}</div></div></header>
     <div class="pbar"><div class="wrap slim"><p><b>${dt}, 00:00 से 24:00 बजे</b><span id="pn"></span></p><div class="seg9">${Q(dt).map((q, i) => `<i id="s${i + 1}"></i>`).join('')}</div></div></div>
     <main class="wrap slim">${day.sent ? '<p class="note">इस दिन की रिपोर्ट मिल चुकी है। सुधार हो तभी दोबारा भेजें। <small>Already received. Send again only to correct it.</small></p>' : `<p class="note">${F.date === F.dates[0].d ? `यह रिपोर्ट आज सुबह ${esc(F.cutoff)} बजे तक भेजें। <small>Send by ${esc(F.cutoff)} today.</small>` : 'यह तारीख आज रात 24:00 बजे बंद हो जाएगी। <small>This date closes tonight at 24:00.</small>'}</p>`}
     ${F.remarks.length ? `<div class="note"><b>TI की टिप्पणी</b> <small>Replies to your reports</small>${F.remarks.map(r => `<p style="margin-top:6px">${NS.dmy(r.date)}: ${esc(r.t)}<br><b>${esc(r.remark)}</b></p>`).join('')}</div>` : ''}
@@ -596,7 +596,7 @@ const NS = {
       const row = (a, b, url, href) => `<div class="lk"><div><b>${esc(a)}</b><br><span class="mut">${esc(b)}</span></div><span class="two"><button type="button" class="btn sm" data-copy="${esc(url)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
       return head('Links', 'Send each link once, only to the person it belongs to. The same link works every day.', secSel())
       + (t.length ? card('TI links', 'The TI logs in with his own 10-digit CUG number', t.map(x => row(x.sec, x.name, x.url, send(x.mobile, 'नव संरक्षा Online - TI/' + x.sec + '\nयह आपका निजी लिंक है, सेव कर लें। लॉगिन के लिए अपना 10 अंकों का CUG नंबर डालें। इसे आगे न भेजें:\n' + x.url))).join('')) : '')
-      + card('Station links', 'One for each station. The SS needs no login.', l.length ? l.map(x => row(x.code, x.sec + ' section', x.url, send(x.mobile, 'नव संरक्षा Online - ' + x.code + '\nरोज़ सुबह ' + D.cutoff + ' बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें, यह रोज़ काम करेगा। इसे आगे न भेजें:\n' + x.url))).join('') : none('Loading…'));
+      + card('Station links', 'One for each station. The SS needs no login.', l.length ? l.map(x => row(x.code, x.sec + ' section', x.url, send(x.mobile, x.code + ' नव संरक्षा रिपोर्ट' + '\nरोज़ सुबह ' + D.cutoff + ' बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें, यह रोज़ काम करेगा। इसे आगे न भेजें:\n' + x.url))).join('') : none('Loading…'));
     }
   };
   const gears = (a, stn) => a.gears.length ? `<table class="tb"><thead><tr><th>Station</th><th>Gear</th><th class="r">Times</th><th class="r">Minutes</th></tr></thead><tbody>${a.gears.slice(0, 6).map(x => `<tr data-stn="${esc(x.code)}"><td><button type="button" class="lnk" data-stn="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.gear)}</td><td class="r">${x.n}</td><td class="r">${x.min}</td></tr>`).join('')}</tbody></table>` : none('No gear has failed twice in this period.');
