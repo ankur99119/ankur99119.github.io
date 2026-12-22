@@ -39,7 +39,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yn button{min-height:54px;font-size:18px}.yn .on,.pick .on{background:var(--main);border-color:var(--main);color:var(--on)}
 .row{align-items:end;background:var(--soft);border-radius:10px;padding:14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.row .w{grid-column:1/-1}.row label,.lab{display:block;font-size:15px;font-weight:600}.row label small{font-weight:400}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.pick button{flex:1 1 auto;padding:8px 10px}
-.cnt{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin-top:12px}.cnt button{padding:8px}.cnt span{grid-column:2/-1}
+.cnt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 10px;align-items:center;margin-top:12px}.cnt span{grid-column:2/-1}
 .err{color:var(--red);font-weight:600;margin-top:10px}.warn{color:var(--amber);font-weight:600}.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}
 .send{position:sticky;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:12px 0;margin-top:18px}.send button{width:100%;min-height:56px;font-size:19px}
 .done{padding:36px 16px}.done h1{color:var(--green)}
@@ -347,7 +347,10 @@ const NS = {
   const rowsQ = q => F.d[q].y ? F.d[q].rows.map((r, i) => `<div class="row">${F.d[q].rows.length > 1 ? `<b class="w">${i + 1}.</b>` : ''}${ROW[q](i)}${F.d[q].rows.length > 1 ? `<button type="button" class="w" data-del="${q}.${i}">यह हटाएं / Remove this</button>` : ''}</div>`).join('') + (F.d[q].rows.length < 20 ? `<p style="margin-top:12px"><button type="button" data-add="${q}">+ एक और जोड़ें / Add another</button></p>` : '') : '';
   const listQ = q => YN(q + '.y', F.d[q].y) + rowsQ(q);
   const chks = () => `<p class="lab" style="margin-top:12px">पहले टिक करें: कौन से रजिस्टर जाँचे? <small>First tick the registers you checked</small></p><div class="pick chk">${NS.REGS.map(x => { const on = F.d.q2.chk.indexOf(x[0]) >= 0; return `<button type="button" data-chk="${x[0]}" aria-pressed="${on}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${x[2]}</button>`; }).join('')}</div><p class="lab" style="margin-top:16px">क्या इनमें कटिंग, ओवरराइटिंग या व्हाइटनर मिला? <small>Any found in these?</small></p>`;
-  const cntNote = c => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.prev === null ? '<small>पहली रीडिंग / First reading</small>' : x.delta === null ? `<small>पिछली रीडिंग / Last reading: ${x.prev}</small>` : `<small>पिछली ${x.prev}</small> ` + (x.state === 'less' ? '<span class="warn">पिछली से कम है, दोबारा देखें / Less than last, check again</span>' : `<span class="${x.state === 'jump' ? 'warn' : 'dim'}">बढ़ा / Rise: ${x.delta}</span>`); };
+  /* Silent unless the number looks wrong against the last report. */
+  const cntNote = c => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.state === 'less' ? `<span class="warn">पिछली रीडिंग ${x.prev} से कम है, दोबारा देखें <small>Less than last reading</small></span>` : x.state === 'jump' ? `<span class="warn">पिछली रीडिंग से ${x.delta} बढ़ा, दोबारा देखें <small>Unusual rise, check again</small></span>` : ''; };
+  /* A counter left blank is stored as NA, as long as at least one is filled. */
+  const ready = () => { const d = NS.clean(F.d, F.st.counters), v = d.q5.vals; if (Object.keys(v).some(c => v[c])) Object.keys(v).forEach(c => { if (!v[c]) v[c] = 'NA'; }); return d; };
   const odd = () => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date); return Object.keys(x).some(c => x[c].state !== 'ok'); };
   const TOPIC = [['फेलियर', 'Failures'], ['कटिंग / ओवरराइटिंग', 'Cutting or overwriting'], ['प्राइवेट नंबर बुक', 'Private Number Book'], ['शंटिंग ऑर्डर', 'Shunting orders'], ['काउंटर', 'Counters'], ['ब्लॉक', 'Blocks'], ['असामान्य घटना', 'Abnormality'], ['रिले रूम', 'Relay room'], ['स्टाफ ड्यू', 'Staff due']];
   /* Every question carries the date of the report being filled. */
@@ -356,7 +359,7 @@ const NS = {
     [`दिनांक <b class="dt">${d}</b> की 00:00 से 24:00 बजे तक की एंट्री जाँचने पर क्या किसी रजिस्टर में कटिंग, ओवरराइटिंग या व्हाइटनर मिला?`, `On checking the entries of ${d}, 00:00 to 24:00 hours, was any cutting, overwriting or whitener found in any register?`, () => chks() + listQ('q2')],
     [`दिनांक <b class="dt">${d}</b> की सभी शिफ्टों में क्या किसी SM की प्राइवेट नंबर बुक में कोई कमी मिली?`, `In all shifts of ${d}, was any deficiency found in the Private Number Book of any SM?`, () => YN('q3.ok', F.d.q3.ok, 1) + (F.d.q3.ok === false ? `<div class="row">${inp('q3.sm', 'संबंधित SM का नाम', 'SM concerned')}${inp('q3.page', 'पेज नंबर', 'Page number')}${inp('q3.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : '')],
     [`${hi} कुल कितने शंटिंग ऑर्डर बने, और क्या किसी में कोई कमी मिली?`, `${en} how many shunting orders were prepared, and was any deficiency found in them?`, () => `<div class="row">${inp('q4.n', 'कुल शंटिंग ऑर्डर', 'Total number. Write 0 if none.', { n: 1, w: 1 })}</div><div id="shunt">${shunt()}</div>`],
-    [`दिनांक <b class="dt">${d}</b> की रात 24:00 बजे हर काउंटर की रीडिंग क्या थी?`, `What was the reading of each counter at 24:00 hours on ${d}? Tap NA if a counter is not working.`, () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="9" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><button type="button" data-na="${esc(c)}" aria-label="${esc(c)} not working">NA</button><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
+    [`दिनांक <b class="dt">${d}</b> की रात 24:00 बजे हर काउंटर की रीडिंग क्या थी?`, `What was the reading of each counter at 24:00 hours on ${d}?<br>कोई काउंटर न हो या खराब हो, तभी खाली छोड़ें। Leave blank only if a counter is missing or not working.`, () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="9" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
     [`${hi} क्या कोई ट्रैफिक या पावर ब्लॉक लिया गया?`, `${en} was any traffic or power block taken?`, () => listQ('q6')],
     [`${hi} क्या कोई असामान्य घटना हुई?`, `${en} did any abnormality or unusual occurrence take place?`, () => YN('q7.y', F.d.q7.y) + (F.d.q7.y ? `<div class="row">${pick('q7.type', 'क्या हुआ?', 'What happened?', [['Signal passed at ON', 'सिग्नल ON पर पार'], ['Derailment', 'डिरेलमेंट'], ['Hot axle or brake binding', 'हॉट एक्सल / ब्रेक बाइंडिंग'], ['Train parting', 'ट्रेन पार्टिंग'], ['Loco or rake failure', 'लोको / रेक फेलियर'], ['OHE failure', 'OHE फेलियर'], ['Run over', 'रन ओवर'], ['Other', 'अन्य']])}${inp('q7.time', 'कितने बजे?', 'At what time?', { t: 'time' })}${inp('q7.train', 'गाड़ी नंबर', 'Train number, if any', { m: 60 })}${inp('q7.detail', 'पूरा विवरण', 'Full details', { w: 1, m: 600 })}</div>` : '')],
     [`${hi} क्या रिले रूम खोला गया?`, `${en} was the relay room opened?`, () => listQ('q8')],
@@ -373,7 +376,7 @@ const NS = {
     [!d.q2.y, (d.q2.y ? d.q2.rows.length + ' - ' + d.q2.rows.map(x => `${x.reg}, पेज ${x.page}`).join('; ') : 'नहीं मिली') + `. ${reg} रजिस्टर जाँचे`],
     [d.q3.ok, d.q3.ok ? 'कोई कमी नहीं' : `कमी मिली, पेज ${d.q3.page}`],
     [d.q4.ok !== false, d.q4.n + (+d.q4.n ? d.q4.ok ? ', कोई कमी नहीं' : ', कमी मिली' : '')],
-    [true, Object.keys(d.q5.vals).map(c => c + ' ' + d.q5.vals[c]).join(', ')],
+    [!Object.values(d.q5.vals).includes('NA'), Object.keys(d.q5.vals).map(c => c + ' ' + (d.q5.vals[c] === 'NA' ? 'खाली' : d.q5.vals[c])).join(', ')],
     [!NS.burst(d), d.q6.y ? d.q6.rows.length + ' - ' + d.q6.rows.map(x => `${x.loc} ${x.from} से ${x.to}${+x.burst ? `, ${x.burst} मिनट बर्स्ट` : ''}`).join('; ') : 'कोई नहीं'],
     [!d.q7.y, d.q7.y ? `${{ 'Signal passed at ON': 'सिग्नल ON पर पार', Derailment: 'डिरेलमेंट', 'Hot axle or brake binding': 'हॉट एक्सल / ब्रेक बाइंडिंग', 'Train parting': 'ट्रेन पार्टिंग', 'Loco or rake failure': 'लोको / रेक फेलियर', 'OHE failure': 'OHE फेलियर', 'Run over': 'रन ओवर' }[d.q7.type] || 'अन्य'}, ${d.q7.time} बजे` : 'कोई नहीं'],
     [!d.q8.rows.some(x => x.doc === false), d.q8.y ? d.q8.rows.length + ' बार - ' + d.q8.rows.map(x => `${x.from} से ${x.to}${x.doc ? '' : ', एंट्री नहीं'}`).join('; ') : 'नहीं खुला'],
@@ -381,7 +384,7 @@ const NS = {
   ]; };
   const waText = d => `*नव संरक्षा: ${F.st.code}*\nदिनांक ${NS.dmy(F.date)} (00:00 से 24:00)\n\n` + brief(d).map((x, i) => `${i + 1}. ${TOPIC[i][0]}: ${x[1]}`).join('\n') + `\n\nभरने वाले: ${d.name}`;
   function review() {
-    const d = NS.clean(F.d, F.st.counters);
+    const d = ready();
     app.className = 'f';
     app.innerHTML = `<header class="band"><div class="wrap slim"><h1>एक बार जाँच लें</h1><p class="dim">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)} (00:00 से 24:00 बजे)<br>Check your answers before sending</p></div></header>
     <main class="wrap slim"><section class="q">${brief(d).map((x, i) => `<div class="rv ${x[0] ? '' : 'at'}"><i>${i + 1}</i><div><b>${TOPIC[i][0]}</b> <small>${TOPIC[i][1]}</small><p>${esc(x[1])}</p></div><button type="button" data-goto="${i + 1}" aria-label="${TOPIC[i][1]}: change">बदलें</button></div>`).join('')}<p class="mt">भरने वाले: <b>${esc(d.name)}</b>. ${F.photo ? 'फोटो ली गई है।' : 'फोटो नहीं है: ' + esc(d.photoWhy)}</p></section>
@@ -407,7 +410,7 @@ const NS = {
   function openDay(date) {
     F.date = date; F.errs = []; F.photo = ''; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
     let o = null; try { o = JSON.parse(mem.get(draftKey()) || 'null'); } catch (e) { o = null; }
-    if (o) F.d = NS.clean(o, F.st.counters); else { const h = NS.prevCounters(F.st.hist, date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = Object.assign({}, h.s); F.pre = true; } }
+    if (o) { F.d = NS.clean(o, F.st.counters); Object.keys(F.d.q5.vals).forEach(c => { if (F.d.q5.vals[c] === 'NA') F.d.q5.vals[c] = ''; }); } else { const h = NS.prevCounters(F.st.hist, date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = Object.assign({}, h.s); F.pre = true; } }
     form(); scrollTo(0, 0);
   }
   async function openForm(code, back, date) {
@@ -417,18 +420,18 @@ const NS = {
   }
   const showErrs = () => { F.rev = false; form(); $('#q' + F.errs[0][0]).scrollIntoView(); toast(F.errs.length + ' जगह जानकारी बाकी है / Please complete the marked places'); };
   function check() {
-    F.errs = NS.validate(NS.clean(F.d, F.st.counters), F.st.hist, F.date);
+    F.errs = NS.validate(ready(), F.st.hist, F.date);
     if (!F.photo && !F.d.photoWhy.trim()) F.errs.push([10, 'फोटो लें या कारण लिखें', 'Take the photo or write the reason']);
     if (F.errs.length) return showErrs();
     F.rev = true; form(); scrollTo(0, 0);
   }
   async function send() {
     F.busy = true; redraw(); let r;
-    try { r = await call('submit', { code: F.st.code, date: F.date, data: F.d, photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
+    try { r = await call('submit', { code: F.st.code, date: F.date, data: ready(), photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
     F.busy = false; if (r.invalid) { F.errs = r.invalid; return showErrs(); }
     if (r.err) { redraw(); return toast(r.err); }
-    const text = waText(NS.clean(F.d, F.st.counters)); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
-    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: NS.clean(F.d, F.st.counters).q5.vals, s: F.d.q9 });
+    const text = waText(ready()); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
+    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: F.d.q9 });
     app.innerHTML = `<main class="wrap slim done"><h1>रिपोर्ट मिल गई। धन्यवाद!</h1><p style="margin-top:8px">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)}</p>${F.photo && !r.photo ? '<p class="warn">फोटो सेव नहीं हुई, बाकी रिपोर्ट मिल गई। / Photo was not saved, the report was.</p>' : ''}<p style="margin-top:20px"><a class="btn wag" target="_blank" rel="noopener" href="${esc(wa(text))}">WhatsApp पर शेयर करें / Share on WhatsApp</a></p>${r.flags.length ? `<div class="note"><b>TI ये बातें देखेंगे</b> <small>Points your TI will check</small>${r.flags.map(f => `<p style="margin-top:6px">${esc(f.t)}</p>`).join('')}</div>` : ''}<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">${left.length ? `<button type="button" class="pri" data-day="${left[0].d}">${NS.dmy(left[0].d)} की रिपोर्ट भरें</button>` : ''}${F.back ? '<button type="button" data-back>Back to dashboard</button>' : ''}</p></main>`; scrollTo(0, 0);
   }
   function shrink(file) {
@@ -598,7 +601,6 @@ const NS = {
       if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : d.v; put(d.set, v); const m = /^(q[1268])\.y$/.exec(d.set); if (m && v === true && !F.d[m[1]].rows.length) F.d[m[1]].rows.push(newRow(m[1])); const q = +/\d+/.exec(d.set)[0]; F.errs = F.errs.filter(x => x[0] !== q); if (q === 9) F.pre = false; save(); redraw(); const n = document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`); if (n) n.focus({ preventScroll: true }); }
       if (d.chk) { const c = F.d.q2.chk; F.d.q2.chk = c.indexOf(d.chk) >= 0 ? c.replace(d.chk, '') : c + d.chk; F.errs = F.errs.filter(x => x[0] !== 2); save(); redraw(); $(`[data-chk="${d.chk}"]`).focus({ preventScroll: true }); }
       if ('review' in d) check(); if (d.goto) { F.rev = false; form(); $('#q' + d.goto).scrollIntoView(); }
-      if (d.na) { F.d.q5.vals[d.na] = F.d.q5.vals[d.na] === 'NA' ? '' : 'NA'; F.errs = F.errs.filter(x => x[0] !== 5); save(); redraw(); }
       if (d.add) { F.d[d.add].rows.push(newRow(d.add)); save(); redraw(); }
       if (d.del) { const a = d.del.split('.'); F.d[a[0]].rows.splice(+a[1], 1); save(); redraw(); }
       if (d.day) openDay(d.day); if ('send' in d) send(); if ('back' in d) { D = null; const b = B; board().then(() => { if (b && D) { B = Object.assign(b, { closing: '' }); view(); } }); }
