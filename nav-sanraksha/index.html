@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--soft:light-dark(#f3f2ee,#182133);--ink:light-dark(#121826,#eef1f7);--dim:light-dark(#565e6e,#a7b0c2);--line:light-dark(#d5d5d0,#33405a);--main:light-dark(#0b3a82,#12408a);--on:#ffffff;--link:light-dark(#0b3a82,#9cc0ff);--red:light-dark(#b3201a,#ff8a80);--amber:light-dark(#8a5200,#ffc266);--green:light-dark(#17693a,#7ddba0);--late:light-dark(#e09a2b,#d9962f);--bad:light-dark(#c4382f,#d0584f);--ok:light-dark(#2c7a4b,#3f9a63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -324,7 +326,10 @@ const NS = {
   const esc = x => String(x === undefined || x === null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mem = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { return; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { return; } } };
   let auth = { k: BOOT.k || '', p: '' };
-  const call = (action, p) => BOOT.api ? fetch(BOOT.api, { method: 'POST', credentials: 'omit', body: JSON.stringify({ auth, action, payload: p || {} }) }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }) : new Promise((ok, no) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(no).api(auth, action, p || {}));
+  const ask = (action, p) => BOOT.api ? fetch(BOOT.api, { method: 'POST', credentials: 'omit', body: JSON.stringify({ auth, action, payload: p || {} }) }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }) : new Promise((ok, no) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(no).api(auth, action, p || {}));
+  /* Google's server is sometimes slow to wake. If a read takes over 5 seconds, ask once more and use whichever answer comes first. */
+  const call = (action, p) => { const a = ask(action, p); if (action === 'submit' || action === 'close') return a; return new Promise((ok, no) => { let left = 1, t = setTimeout(() => { left++; go2(ask(action, p)); }, 5000); const go2 = x => x.then(r => { clearTimeout(t); ok(r); }, e => { if (!--left) { clearTimeout(t); no(e); } }); go2(a); }); };
+  const LINK = new URLSearchParams(location.hash.slice(1)), ist = () => new Date(Date.now() + 198e5).toISOString().slice(0, 10);
   let tt; const toast = t => { const o = $('.toast'); if (o) o.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 4500); };
   const NET = 'इंटरनेट नहीं मिला। लिखा हुआ सुरक्षित है, दोबारा भेजें। / No connection. Your entry is kept, please try again.';
   const wa = t => 'https:/' + '/wa.me/?text=' + encodeURIComponent(t);
@@ -394,7 +399,7 @@ const NS = {
     if (F.rev) return review();
     const reg = NS.dailyRegister(F.st.code, F.date), day = F.dates.find(x => x.d === F.date), dt = NS.dmy(F.date);
     app.className = 'f'; if (!F.back) document.title = F.st.code + ' Nav Sanraksha Report';
-    app.innerHTML = `<header class="band"><div class="wrap slim">${F.back ? '<button type="button" data-back style="margin-bottom:12px">Back to dashboard</button>' : ''}<h1>${esc(F.st.code)} नव संरक्षा रिपोर्ट</h1><p class="dim">${esc(F.st.code)} Nav Sanraksha Report</p><p class="lab" style="margin-top:14px">किस तारीख की रिपोर्ट? <small>Report for which date?</small></p><div class="days">${F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}" aria-pressed="${x.d === F.date}">${NS.dmy(x.d)}<small>${x.sent ? '✓ भेजी जा चुकी' : 'बाकी है'}</small></button>`).join('')}</div></div></header>
+    app.innerHTML = `<header class="band"><div class="wrap slim">${F.back ? '<button type="button" data-back style="margin-bottom:12px">Back to dashboard</button>' : ''}<h1>${esc(F.st.code)} नव संरक्षा रिपोर्ट</h1><p class="dim">${esc(F.st.code)} Nav Sanraksha Report</p><p class="lab" style="margin-top:14px">किस तारीख की रिपोर्ट? <small>Report for which date?</small></p><div class="days">${daysHtml()}</div></div></header>
     <div class="pbar"><div class="wrap slim"><p><b>${dt}, 00:00 से 24:00 बजे</b><span id="pn"></span></p><div class="seg9">${Q(dt).map((q, i) => `<i id="s${i + 1}"></i>`).join('')}</div></div></div>
     <main class="wrap slim">${day.sent ? '<p class="note">इस दिन की रिपोर्ट मिल चुकी है। सुधार हो तभी दोबारा भेजें। <small>Already received. Send again only to correct it.</small></p>' : `<p class="note">${F.date === F.dates[0].d ? `यह रिपोर्ट आज सुबह ${esc(F.cutoff)} बजे तक भेजें। <small>Send by ${esc(F.cutoff)} today.</small>` : 'यह तारीख आज रात 24:00 बजे बंद हो जाएगी। <small>This date closes tonight at 24:00.</small>'}</p>`}
     ${F.remarks.length ? `<div class="note"><b>TI की टिप्पणी</b> <small>Replies to your reports</small>${F.remarks.map(r => `<p style="margin-top:6px">${NS.dmy(r.date)}: ${esc(r.t)}<br><b>${esc(r.remark)}</b></p>`).join('')}</div>` : ''}
@@ -407,16 +412,38 @@ const NS = {
   }
   const redraw = () => { const y = scrollY; form(); scrollTo(0, y); };
   const save = () => mem.set(draftKey(), JSON.stringify(F.d));
+  const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = Object.assign({}, h.s); F.pre = true; } };
   function openDay(date) {
-    F.date = date; F.errs = []; F.photo = ''; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
+    F.date = date; F.done = false; F.errs = []; F.photo = ''; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
     let o = null; try { o = JSON.parse(mem.get(draftKey()) || 'null'); } catch (e) { o = null; }
-    if (o) { F.d = NS.clean(o, F.st.counters); Object.keys(F.d.q5.vals).forEach(c => { if (F.d.q5.vals[c] === 'NA') F.d.q5.vals[c] = ''; }); } else { const h = NS.prevCounters(F.st.hist, date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = Object.assign({}, h.s); F.pre = true; } }
+    if (o) { F.d = NS.clean(o, F.st.counters); Object.keys(F.d.q5.vals).forEach(c => { if (F.d.q5.vals[c] === 'NA') F.d.q5.vals[c] = ''; }); } else carry();
     form(); scrollTo(0, 0);
   }
-  async function openForm(code, back, date) {
-    let r; try { r = await call('load', { code }); } catch (e) { return fail(NET); }
-    if (r.err) return fail(r.err); if (!r.dates.length) return fail('रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
-    F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; openDay((r.dates.find(x => x.d === date) || r.dates[0]).d);
+  const cacheKey = () => 'ns1:L:' + auth.k.slice(0, 10);
+  const daysHtml = () => F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}" aria-pressed="${x.d === F.date}">${NS.dmy(x.d)}<small>${x.sent ? '✓ भेजी जा चुकी' : 'बाकी है'}</small></button>`).join('');
+  /* What is already known about a station: kept from last time, or written in its link. */
+  function known() {
+    if (!BOOT.api) return null;
+    try { const c = JSON.parse(mem.get(cacheKey()) || 'null'); if (c && c.code && c.counters.length) return c; } catch (e) { mem.del(cacheKey()); }
+    const s = LINK.get('s') || '', c = (LINK.get('c') || '').split('.').filter(x => /^[A-Z0-9]{1,8}$/.test(x)); return /^[A-Z0-9]{1,8}$/.test(s) && c.length ? { code: s, counters: c, hist: [] } : null;
+  }
+  const noDates = r => fail('रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
+  /* Opens the form at once from what is known; the server's answer is fitted in when it comes. */
+  async function openForm(code, back, date, k) {
+    const wait = call('load', { code }), t = k ? k.today || ist() : ''; wait.catch(() => 0); let me = null;
+    if (k) {
+      const dates = [1, 2].map(n => NS.addDays(t, -n)).filter((d, n) => k.start ? d >= k.start : !n).map(d => ({ d, sent: k.hist.some(h => h.d === d) }));
+      if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [] }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
+    }
+    let r; try { r = await wait; } catch (e) { return me ? F === me && toast('इंटरनेट धीमा है। आप भरते रहें। / Slow connection. You can keep filling.') : fail(NET); }
+    if (me && F !== me) return; if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
+    if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near }));
+    if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
+    if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
+    Object.assign(me, { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks });
+    const cur = r.dates.find(x => x.d === me.date); if (!cur) return openDay(r.dates[0].d);
+    if (!same) me.d = NS.clean(me.d, r.station.counters); if (me.d.q9.y === null) carry();
+    if (!me.touched || !same || was !== cur.sent) redraw(); else if ($('.f .days')) { $('.f .days').innerHTML = daysHtml(); me.st.counters.forEach(c => { const n = document.querySelector(`[data-note="${c}"]`); if (n) n.innerHTML = cntNote(c); }); prog(); }
   }
   const showErrs = () => { F.rev = false; form(); $('#q' + F.errs[0][0]).scrollIntoView(); toast(F.errs.length + ' जगह जानकारी बाकी है / Please complete the marked places'); };
   function check() {
@@ -430,8 +457,8 @@ const NS = {
     try { r = await call('submit', { code: F.st.code, date: F.date, data: ready(), photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
     F.busy = false; if (r.invalid) { F.errs = r.invalid; return showErrs(); }
     if (r.err) { redraw(); return toast(r.err); }
-    const text = waText(ready()); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
-    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: F.d.q9 });
+    F.done = true; const text = waText(ready()); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
+    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: F.d.q9 }); if (!F.back && BOOT.api) { try { const c = JSON.parse(mem.get(cacheKey())); c.hist = F.st.hist.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15); mem.set(cacheKey(), JSON.stringify(c)); } catch (e) { mem.del(cacheKey()); } }
     app.innerHTML = `<main class="wrap slim done"><h1>रिपोर्ट मिल गई। धन्यवाद!</h1><p style="margin-top:8px">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)}</p>${F.photo && !r.photo ? '<p class="warn">फोटो सेव नहीं हुई, बाकी रिपोर्ट मिल गई। / Photo was not saved, the report was.</p>' : ''}<p style="margin-top:20px"><a class="btn wag" target="_blank" rel="noopener" href="${esc(wa(text))}">WhatsApp पर शेयर करें / Share on WhatsApp</a></p>${r.flags.length ? `<div class="note"><b>TI ये बातें देखेंगे</b> <small>Points your TI will check</small>${r.flags.map(f => `<p style="margin-top:6px">${esc(f.t)}</p>`).join('')}</div>` : ''}<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">${left.length ? `<button type="button" class="pri" data-day="${left[0].d}">${NS.dmy(left[0].d)} की रिपोर्ट भरें</button>` : ''}${F.back ? '<button type="button" data-back>Back to dashboard</button>' : ''}</p></main>`; scrollTo(0, 0);
   }
   function shrink(file) {
@@ -446,7 +473,11 @@ const NS = {
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0, d5 = s => NS.dmy(s).slice(0, 5), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const tabs = () => TABS.concat(D && !D.view ? [['links', 'Links']] : []);
   const say = () => { if (EMBED) parent.postMessage({ ns: 'state', tab: F ? '' : B.tab, tabs: tabs() }, location.origin); };
+  let RAW = null;
   function take(r) {
+    const back = n => [NS.addDays(r.today, -n), r.start].sort()[1];
+    if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps), acts: RAW.acts.filter(x => old(x[0].split('|')[1])).concat(r.acts) }); }
+    RAW = r; if (BOOT.api) { try { sessionStorage.setItem('ns1:d', JSON.stringify([auth.k, r])); } catch (e) { sessionStorage.removeItem('ns1:d'); } }
     const sec = {}; r.stations.forEach(s => sec[s[0]] = s[2]);
     D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2] })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0], at: a[1], by: a[2], remark: a[3], t: a[4] })) };
     index();
@@ -459,11 +490,12 @@ const NS = {
   async function board(keep) {
     F = null; const back = keep && B;
     if (!back) { B = { tab: 'today', from: '', to: '', date: '', sec: '', stn: '', pts: 'day', more: 0, closing: '' }; app.className = 'bd'; app.innerHTML = '<div class="view"><div class="kpis">' + '<div class="kpi sk"></div>'.repeat(4) + '</div><div class="card sk" style="height:260px"></div></div>'; }
-    if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); take(r); }
+    let saved = null; if (!D && auth.p && BOOT.api) { try { const c = JSON.parse(sessionStorage.getItem('ns1:d') || 'null'); if (c && c[0] === auth.k) saved = c[1]; } catch (e) { saved = null; } }
+    if (saved) take(saved); else if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) { try { sessionStorage.removeItem('ns1:p'); sessionStorage.removeItem('ns1:d'); } catch (e) { auth.x = 0; } return r.pin ? pin(r.err) : fail(r.err); } if (BOOT.api) { try { if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; } mem.set('ns1:r', auth.k.slice(0, 10) + ' ' + r.role); if (BOOT.keep) BOOT.keep(auth.k); } take(r); }
     if (!B.date) B.date = D.last; if (D.secs.length === 1) B.sec = D.secs[0];
-    shell(); if (D.role === 'DTI') getLinks(); if (!D.full) more();
+    shell(); if (D.role === 'DTI') getLinks(); if (saved || !D.full) more();
   }
-  async function more() { try { const r = await call('all', { days: 90 }); if (r.err) return; const typing = document.activeElement && document.activeElement.id === 'rem'; take(r); if (!F && !typing) view(true); } catch (e) { return; } }
+  async function more() { try { const r = await call('all', { days: D.full ? 8 : 90 }); if (r.err) return; const typing = document.activeElement && document.activeElement.id === 'rem'; take(r); if (!F && !typing) view(true); } catch (e) { return; } }
   setInterval(() => { if (D && !F && !document.hidden && !B.closing) more(); }, 300000);
 
   function shell() {
@@ -615,15 +647,18 @@ const NS = {
   const pin = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>Nav Sanraksha</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px"><button class="pri">Open</button></form></main>`; };
   async function start() {
     if (BOOT.api && !auth.k) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
-    let r; try { r = await call('hello'); } catch (e) { return fail(NET); }
-    try { if (r.pin) sessionStorage.removeItem('ns1:p'); else if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; }
-    if (BOOT.keep && (r.pin || (r.role && r.role !== 'SS'))) BOOT.keep(auth.k);
-    if (r.err) return r.pin ? pin(r.err) : fail(r.err); return r.role === 'SS' ? openForm(r.code) : board();
+    const k = known(); if (k) return openForm(k.code, false, '', k);
+    const role = !BOOT.api ? '' : LINK.get('r') === 'TI' ? 'TI' : (mem.get('ns1:r') || '').split(' ')[0] === auth.k.slice(0, 10) ? mem.get('ns1:r').split(' ')[1] : '';
+    if (BOOT.api && (EMBED || role)) { if (auth.p) return board(); if (BOOT.keep) BOOT.keep(auth.k); return pin(role === 'TI' ? 'Enter your mobile number (10 digits)' : 'Enter your PIN'); }
+    let r; const w = call('load', {}); try { r = await w; } catch (e) { return fail(NET); }
+    if (r.station) return openForm(r.station.code, false, '', { code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near });
+    return r.pin ? pin(r.err) : board();
   }
 
   app.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset;
     if (F) {
+      if (d.set || d.chk || d.add || d.del) F.touched = true;
       if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : d.v; put(d.set, v); const m = /^(q[1268])\.y$/.exec(d.set); if (m && v === true && !F.d[m[1]].rows.length) F.d[m[1]].rows.push(newRow(m[1])); const q = +/\d+/.exec(d.set)[0]; F.errs = F.errs.filter(x => x[0] !== q); if (q === 9) F.pre = false; save(); redraw(); const n = document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`); if (n) n.focus({ preventScroll: true }); }
       if (d.chk) { const c = F.d.q2.chk; F.d.q2.chk = c.indexOf(d.chk) >= 0 ? c.replace(d.chk, '') : c + d.chk; F.errs = F.errs.filter(x => x[0] !== 2); save(); redraw(); $(`[data-chk="${d.chk}"]`).focus({ preventScroll: true }); }
       if ('review' in d) check(); if (d.goto) { F.rev = false; form(); $('#q' + d.goto).scrollIntoView(); }
@@ -634,14 +669,14 @@ const NS = {
     }
     if ('retry' in d) start(); if (!B || !D) return;
     if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
-    else if (d.fill) openForm(d.fill, true, B.date); else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
+    else if (d.fill) { const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
     else if ('themeBtn' in d) { const h = document.documentElement, dark = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; h.dataset.theme = dark ? 'light' : 'dark'; mem.set('ddtheme', h.dataset.theme); }
     else if (d.photo) { $('#ph').textContent = 'Loading…'; const r = await call('photo', { code: d.photo, date: d.d }).catch(() => ({ err: NET })); $('#ph').innerHTML = r.img ? `<img alt="Register page" src="${esc(r.img)}">` : esc(r.err); }
   });
   app.addEventListener('click', e => { const tr = e.target.closest('tr[data-stn],tr[data-sec]'); if (tr && !e.target.closest('button') && !F) { if (tr.dataset.stn) go('station', { stn: tr.dataset.stn }); else go('section', { ssec: tr.dataset.sec }); } });
   app.addEventListener('input', e => {
-    const d = e.target.dataset; if (!F) return;
+    const d = e.target.dataset; if (!F) return; F.touched = true;
     if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
     if (d.cnt) { F.d.q5.vals[d.cnt] = e.target.value; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
@@ -649,7 +684,7 @@ const NS = {
   app.addEventListener('change', e => { const t = e.target; if (t.id === 'photo' && t.files[0]) shrink(t.files[0]); if (t.id === 'sec') { B[B.tab === 'section' ? 'ssec' : 'sec'] = t.value; B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
   app.addEventListener('submit', async e => {
     e.preventDefault(); const d = e.target.dataset;
-    if ('pin' in d) { auth.p = $('#pin').value.trim(); start(); }
+    if ('pin' in d) { auth.p = $('#pin').value.trim(); if (auth.p) board(); }
     if (d.close) { const remark = $('#rem').value.trim(), r = await call('close', { id: d.close, remark }).catch(() => ({ err: NET })); if (r.err) return toast(r.err); const id = d.close, m = id.split('|'), q = D.by[m[0] + '|' + m[1]], f = q.flags.find(x => x.k === m[2]); D.acts.push({ id, at: D.now, by: D.name, remark, t: f.t }); index(); B.closing = ''; view(true); toast('Closed. The station will see your remark.'); }
   });
   window.nsOpen = a => { auth = a; D = null; B = null; start(); };
