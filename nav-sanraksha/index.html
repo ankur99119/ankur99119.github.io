@@ -28,6 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
+<style>.embed{--bg:light-dark(#fcfcfb,#0b101d);--soft:light-dark(#f0f3f8,#1b2338);--ink:light-dark(#0b0b0b,#f3f6fc);--dim:light-dark(#52514e,#a8b3cc);--line:light-dark(#d9dce2,#2e3853);--main:#1d5fb8}.embed body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.embed .b header h1{display:none}.embed .b header{padding-top:12px}</style>
 <div id="app"><p class="wrap" style="padding:40px 16px">लोड हो रहा है… / Loading…</p></div>
 <style>
 .f header{padding:18px 0}.f .days{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.f .days button{background:transparent;color:var(--on);border-color:#7fa3de}.f .days .on{background:var(--on);color:#0b3a82}
@@ -262,8 +263,8 @@ const NS = {
 <script>
 {
   const m = /k=([a-z0-9]{20,64})/.exec(location.hash), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
-  if (m) f.set(m[1]);
-  window.NS_BOOT = { k: m ? m[1] : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec' };
+  if (window.top !== window.self) document.documentElement.classList.add('embed');
+  window.NS_BOOT = { k: m ? m[1] : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec', keep: f.set };
 }
 </script>
 <script>
@@ -405,7 +406,9 @@ const NS = {
   const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
   const pin = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>Nav Sanraksha</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px"><button class="pri">Open</button></form></main>`; };
   async function start() {
+    if (BOOT.api && !auth.k) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
     let r; try { r = await call('hello'); } catch (e) { return fail(NET); }
+    if (BOOT.keep && (r.pin || (r.role && r.role !== 'SS'))) BOOT.keep(auth.k);
     if (r.err) return r.pin ? pin(r.err) : fail(r.err); return r.role === 'SS' ? openForm(r.code) : board();
   }
 
