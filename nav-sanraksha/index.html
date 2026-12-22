@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.cal button{min-height:26px;padding:0;border:0;border-radius:5px}.bd .cal .o{background:var(--s3)}.bd .cal .l{background:var(--s4)}.bd .cal .e{background:#7a6ff0}.bd .cal .w{background:var(--s2)}.bd .cal .m{background:var(--crit)}.bd .cal .g{background:light-dark(#c3c8d2,#46516b)}.bd .cal .z{background:var(--sf2)}.cal button:hover{outline:2px solid var(--ink)}
 .cols{position:relative;display:flex;align-items:flex-end;gap:2px;min-height:170px;border-bottom:1px solid var(--grid);border-top:1px dashed var(--grid)}.cols i{flex:1;align-self:stretch;display:flex;align-items:flex-end}.cols u{display:block;width:100%;border-radius:3px 3px 0 0;min-height:1px}.cols i:hover u{filter:brightness(1.2)}.hi{margin:0 0 6px!important}.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px!important}
 .ctr{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)}.ctr:last-child{border:0}.ctr svg{width:100%;height:28px}.ctr polyline{fill:none;stroke:var(--s1);stroke-width:1.8;vector-effect:non-scaling-stroke}.ctr span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.ctr small{display:block;font-weight:400}
-.lk{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}.cv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px!important;font-size:13px}.row2{display:flex;gap:8px;margin-top:16px!important}.bd dialog{background:var(--sf);color:var(--ink)}
+.lk .two{display:flex;gap:8px}.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}.cv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px!important;font-size:13px}.row2{display:flex;gap:8px;margin-top:16px!important}.bd dialog{background:var(--sf);color:var(--ink)}
 @media(min-width:1101px){.kpis.five{grid-template-columns:1.2fr repeat(4,1fr)}}
 .dbox{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;border:1px solid var(--edge2);border-radius:8px;background:var(--sf2);padding:8px 12px;font-size:13px;cursor:pointer}.dbox b{font-weight:600;font-variant-numeric:tabular-nums}.dbox small{font-size:12px;color:var(--ink3)}.dbox input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}.dbox:focus-within{outline:3px solid var(--late);outline-offset:2px}
 .bd .tb th,.bd .tb td,.bd .tb .r{text-align:center;padding-left:8px;padding-right:8px;vertical-align:middle}.bd .tb .lnk{justify-content:center}.kpi s,.ht s{text-decoration:none}.kpi b s{color:var(--ink3)}
@@ -300,7 +300,7 @@ const NS = {
       if (db.actions(s.code).some(a => a.id === p.id)) return { err: 'Already closed' };
       db.saveAction({ at: db.now(), id: p.id, code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
     }
-    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, url: db.link(s.code), mobile: s.mobile || '' })) };
+    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, url: db.link(s.code), mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
     if (action === 'photo') {
       const r = db.reports(String(p.date)).filter(x => x.code === p.code && x.date === p.date && secs[x.sec])[0]; if (!r || !r.photo) return { err: 'No photo' };
       return { img: db.photo(r.photo) };
@@ -477,7 +477,7 @@ const NS = {
     v.innerHTML = D.last < D.start && B.tab !== 'links' ? `<div class="card pad"><h2>Reporting starts on ${NS.dmy(NS.addDays(D.start, 1))}</h2><p class="mut">Stations will report for ${NS.dmy(D.start)} by ${esc(D.cutoff)}.</p></div>` : V[B.tab]();
     scrollTo(0, stay ? y : 0); say();
   }
-  const go = (tab, o) => { Object.assign(B, { tab, more: 0, closing: '' }, o || {}); if (tab === 'links' && !B.links) call('links').then(r => { B.links = r.links; if (B.tab === 'links') view(true); }); if (F) { F = null; shell(); } else view(); };
+  const go = (tab, o) => { Object.assign(B, { tab, more: 0, closing: '' }, o || {}); if (tab === 'links' && !B.links) call('links').then(r => { B.links = r.links; B.tis = r.tis || []; if (B.tab === 'links') view(true); }); if (F) { F = null; shell(); } else view(); };
   window.nsTab = t => { if (B && D) go(t); };
   addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.ns === 'tab') window.nsTab(e.data.v); });
 
@@ -581,7 +581,13 @@ const NS = {
       + `<div class="g2">${z.secs.length > 1 ? card('Section by section', 'Average per station, so large and small sections compare fairly', sr.map(q => bar(q.sec, [[100 * q[K] / q.size / ms, A[2]]], `${(q[K] / q.size).toFixed(1)}<small>${q[K]} in all</small>`, `data-sec="${esc(q.sec)}"`)).join('')) : goodCard(z)}<div class="stack">${K === 'rise' ? ctrCard(z) : K === 'relay' || K === 'abn' ? card(K === 'relay' ? 'Why it was opened' : 'What happened', K === 'relay' ? 'Reason given by the station' : 'Type of abnormality', dl.map(q => bar(q[0], [[100 * q[1] / dl[0][1], A[2]]], q[1])).join('') || none('None in this period.')) : card('Same gear failing again', 'Take up with S&amp;T', gears(a))}${badCard(z)}</div></div>`
       + `<div class="g2">${z.secs.length > 1 ? goodCard(z) : ctrCard(z)}${nilCard(z)}</div>`;
     },
-    links() { const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec); return head('Station links', 'Send each link once, only to that station’s SS. The same link works every day.', secSel()) + card('Links', '', l.length ? l.map(x => `<div class="lk"><b>${esc(x.code)}</b><span class="mut">${esc(x.sec)}</span><a class="btn sm" target="_blank" rel="noopener" href="${esc('https:/' + '/wa.me/' + (/^\d{10}$/.test(x.mobile) ? '91' + x.mobile : '') + '?text=' + encodeURIComponent('नव संरक्षा Online - ' + x.code + '\nरोज़ सुबह ' + D.cutoff + ' बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें, यह रोज़ काम करेगा। इसे आगे न भेजें:\n' + x.url))}">Send on WhatsApp</a></div>`).join('') : none('Loading…')); }
+    links() {
+      const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec), t = (B.tis || []).filter(x => !B.sec || x.sec.split(',').some(q => q.trim() === B.sec)), send = (mob, text) => 'https:/' + '/wa.me/' + (/^\d{10}$/.test(mob) ? '91' + mob : '') + '?text=' + encodeURIComponent(text);
+      const row = (a, b, url, href) => `<div class="lk"><div><b>${esc(a)}</b><br><span class="mut">${esc(b)}</span></div><span class="two"><button type="button" class="btn sm" data-copy="${esc(url)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
+      return head('Links', 'Send each link once, only to the person it belongs to. The same link works every day.', secSel())
+      + (t.length ? card('TI links', 'The TI logs in with his own 10-digit CUG number', t.map(x => row(x.sec, x.name, x.url, send(x.mobile, 'नव संरक्षा Online - TI/' + x.sec + '\nयह आपका निजी लिंक है, सेव कर लें। लॉगिन के लिए अपना 10 अंकों का CUG नंबर डालें। इसे आगे न भेजें:\n' + x.url))).join('')) : '')
+      + card('Station links', 'One for each station. The SS needs no login.', l.length ? l.map(x => row(x.code, x.sec + ' section', x.url, send(x.mobile, 'नव संरक्षा Online - ' + x.code + '\nरोज़ सुबह ' + D.cutoff + ' बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें, यह रोज़ काम करेगा। इसे आगे न भेजें:\n' + x.url))).join('') : none('Loading…'));
+    }
   };
   const gears = (a, stn) => a.gears.length ? `<table class="tb"><thead><tr><th>Station</th><th>Gear</th><th class="r">Times</th><th class="r">Minutes</th></tr></thead><tbody>${a.gears.slice(0, 6).map(x => `<tr data-stn="${esc(x.code)}"><td><button type="button" class="lnk" data-stn="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.gear)}</td><td class="r">${x.n}</td><td class="r">${x.min}</td></tr>`).join('')}</tbody></table>` : none('No gear has failed twice in this period.');
   const rise = a => a.rise.slice(0, 8).map(x => bar(x.code + ' ' + x.c, [[100 * x.n / a.rise[0].n, 's1']], x.n)).join('') || none('No rise yet.');
@@ -618,7 +624,7 @@ const NS = {
     }
     if ('retry' in d) start(); if (!B || !D) return;
     if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
-    else if (d.fill) openForm(d.fill, true, B.date); else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay();
+    else if (d.fill) openForm(d.fill, true, B.date); else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
     else if ('themeBtn' in d) { const h = document.documentElement, dark = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; h.dataset.theme = dark ? 'light' : 'dark'; mem.set('ddtheme', h.dataset.theme); }
     else if (d.photo) { $('#ph').textContent = 'Loading…'; const r = await call('photo', { code: d.photo, date: d.d }).catch(() => ({ err: NET })); $('#ph').innerHTML = r.img ? `<img alt="Register page" src="${esc(r.img)}">` : esc(r.err); }
