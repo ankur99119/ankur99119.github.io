@@ -41,7 +41,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yn button{min-height:54px;font-size:18px}.yn .on,.pick .on{background:var(--main);border-color:var(--main);color:var(--on)}
 .row{align-items:end;background:var(--soft);border-radius:10px;padding:14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.row .w{grid-column:1/-1}.row label,.lab{display:block;font-size:15px;font-weight:600}.row label small{font-weight:400}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.pick button{flex:1 1 auto;padding:8px 10px}
-.cnt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 10px;align-items:center;margin-top:12px}.cnt span{grid-column:2/-1}
+.cnt input::placeholder{color:var(--line)}.cnt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 10px;align-items:center;margin-top:12px}.cnt span{grid-column:2/-1}
 .err{color:var(--red);font-weight:600;margin-top:10px}.warn{color:var(--amber);font-weight:600}.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}
 .send{position:sticky;bottom:0;background:var(--soft);border-top:1px solid var(--line);padding:12px 0;margin-top:18px}.send button{width:100%;min-height:56px;font-size:19px}
 .done{padding:36px 16px}.done h1{color:var(--green)}
@@ -147,7 +147,7 @@ const NS = {
     const past = NS.prevCounters(hist, date), out = {};
     Object.keys(vals).forEach(c => {
       const seen = past.filter(h => /^\d+$/.test(h.v[c] || '')), v = vals[c];
-      if (!/^\d+$/.test(v) || !seen.length) { out[c] = { prev: seen.length ? +seen[0].v[c] : null, delta: null, state: 'ok' }; return; }
+      if (!/^\d{6}$/.test(v) || !seen.length) { out[c] = { prev: seen.length ? +seen[0].v[c] : null, delta: null, state: 'ok' }; return; }
       const prev = +seen[0].v[c], gap = Math.max(1, NS.dayDiff(seen[0].d, date)), delta = +v - prev, ds = [];
       for (let i = 0; i + 1 < seen.length; i++) { const x = (+seen[i].v[c] - +seen[i + 1].v[c]) / Math.max(1, NS.dayDiff(seen[i + 1].d, seen[i].d)); if (x >= 0) ds.push(x); }
       const avg = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : 0;
@@ -174,6 +174,8 @@ const NS = {
     if (d.q3.ok === null) add(3, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (!d.q3.ok && !(d.q3.sm && d.q3.page && d.q3.detail)) add(3, 'SM का नाम, पेज और कमी लिखें', 'Write SM name, page and what was wrong');
     if (d.q4.n === '') add(4, 'संख्या भरें (0 भी लिखें)', 'Fill the number, even if 0'); else if (+d.q4.n > 0 && d.q4.ok === null) add(4, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (+d.q4.n > 0 && !d.q4.ok && !d.q4.detail) add(4, 'कमी लिखें', 'Write what was wrong');
     if (Object.keys(d.q5.vals).some(c => d.q5.vals[c] === '')) add(5, 'सभी काउंटर भरें', 'Fill every counter');
+    const six = Object.keys(d.q5.vals).filter(c => /^\d+$/.test(d.q5.vals[c]) && d.q5.vals[c].length !== 6);
+    if (six.length) add(5, six.join(', ') + ': पूरे 6 अंक लिखें, जैसे 002187', 'Write all 6 digits, like 002187');
     const cc = NS.counterCheck(d.q5.vals, hist, date);
     if (Object.keys(cc).some(c => cc[c].state !== 'ok')) { if (!d.q5.why) add(5, 'काउंटर के अंतर का कारण चुनें', 'Choose the reason for the unusual counter'); else if (d.q5.why === 'Other' && !d.q5.whyD) add(5, 'कारण लिखें', 'Write the reason'); }
     rowsNeeded(6); d.q6.rows.forEach(r => {
@@ -267,7 +269,7 @@ const NS = {
   unpack(a, sec) { const d = Object.assign({}, NS.NORMAL, a[9]); if (d.k) { d.q2 = { y: false, rows: [], chk: d.k }; delete d.k; } d.q5 = { vals: a[7], why: a[8] }; return { code: a[0], sec, date: a[1], at: a[2], ontime: !!a[3], by: a[4], role: a[5] || 'SS', photo: a[6], d, flags: a[10] }; },
   /* One entry point for every request. db is Google Sheets on the server. */
   handle(db, auth, action, p) {
-    p = p || {}; if (action === 'enter') return db.enter(String(p.id || ''), String(p.code || '').trim());
+    p = p || {}; if (action === 'enter') { const r = db.enter(String(p.id || ''), String(p.code || '').trim(), String(p.pass || '').trim()); if (r.k && String(p.id).slice(0, 2) === 'ss') r.load = NS.handle(db, { k: r.k }, 'load', {}); return r; }
     const cfg = db.config(), today = db.today(), user = db.user(auth || {});
     if (!user) return { err: 'यह लिंक मान्य नहीं है। अपने TI से नया लिंक लें। / This link is not valid. Ask your TI for a new one.' };
     if (user.err) return user;
@@ -280,7 +282,9 @@ const NS = {
       const oldest = [NS.addDays(today, -2), cfg.start].sort()[1]; /* the last 2 days can be filled, by SS or TI */
       if (action === 'load') {
         const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
-        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist: s.hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).slice(-3).reverse(), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
+        /* Station links are open to anyone who knows them, so no staff names go out with them. */
+        const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/([:,]) SM [^,]+,?/, '$1') }) : a;
+        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).slice(-3).reverse().map(plain), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
       }
       const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
       const d = NS.clean(p.data, s.counters), bad = NS.validate(d, s.hist, date); if (bad.length) return { invalid: bad };
@@ -305,7 +309,7 @@ const NS = {
       if (db.actions(s.code).some(a => a.id === p.id)) return { err: 'Already closed' };
       db.saveAction({ at: db.now(), id: p.id, code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
     }
-    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, pass: db.pass(s.code), mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
+    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
     if (action === 'photo') {
       const r = db.reports(String(p.date)).filter(x => x.code === p.code && x.date === p.date && secs[x.sec])[0]; if (!r || !r.photo) return { err: 'No photo' };
       return { img: db.photo(r.photo) };
@@ -356,7 +360,7 @@ const NS = {
   const listQ = q => YN(q + '.y', F.d[q].y) + rowsQ(q);
   const chks = () => `<p class="lab" style="margin-top:12px">पहले टिक करें: कौन से रजिस्टर जाँचे? <small>First tick the registers you checked</small></p><div class="pick chk">${NS.REGS.map(x => { const on = F.d.q2.chk.indexOf(x[0]) >= 0; return `<button type="button" data-chk="${x[0]}" aria-pressed="${on}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${x[2]}</button>`; }).join('')}</div><p class="lab" style="margin-top:16px">क्या इनमें कटिंग, ओवरराइटिंग या व्हाइटनर मिला? <small>Any found in these?</small></p>`;
   /* Silent unless the number looks wrong against the last report. */
-  const cntNote = c => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.state === 'less' ? `<span class="warn">पिछली रीडिंग ${x.prev} से कम है, दोबारा देखें <small>Less than last reading</small></span>` : x.state === 'jump' ? `<span class="warn">पिछली रीडिंग से ${x.delta} बढ़ा, दोबारा देखें <small>Unusual rise, check again</small></span>` : ''; };
+  const cntNote = c => { const v = F.d.q5.vals[c]; if (v && v !== 'NA' && !/^\d{6}$/.test(v)) return `<span class="warn">पूरे 6 अंक लिखें <small>${/^\d*$/.test(v) ? v.length + ' of 6 digits' : 'Digits only'}</small></span>`; const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.state === 'less' ? `<span class="warn">पिछली रीडिंग ${x.prev} से कम है, दोबारा देखें <small>Less than last reading</small></span>` : x.state === 'jump' ? `<span class="warn">पिछली रीडिंग से ${x.delta} बढ़ा, दोबारा देखें <small>Unusual rise, check again</small></span>` : ''; };
   /* A counter left blank is stored as NA, as long as at least one is filled. */
   const ready = () => { const d = NS.clean(F.d, F.st.counters), v = d.q5.vals; if (Object.keys(v).some(c => v[c])) Object.keys(v).forEach(c => { if (!v[c]) v[c] = 'NA'; }); return d; };
   const odd = () => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date); return Object.keys(x).some(c => x[c].state !== 'ok'); };
@@ -367,7 +371,7 @@ const NS = {
     [`दिनांक <b class="dt">${d}</b> की 00:00 से 24:00 बजे तक की एंट्री जाँचने पर क्या किसी रजिस्टर में कटिंग, ओवरराइटिंग या व्हाइटनर मिला?`, `On checking the entries of ${d}, 00:00 to 24:00 hours, was any cutting, overwriting or whitener found in any register?`, () => chks() + listQ('q2')],
     [`दिनांक <b class="dt">${d}</b> की सभी शिफ्टों में क्या किसी SM की प्राइवेट नंबर बुक में कोई कमी मिली?`, `In all shifts of ${d}, was any deficiency found in the Private Number Book of any SM?`, () => YN('q3.ok', F.d.q3.ok, 1) + (F.d.q3.ok === false ? `<div class="row">${inp('q3.sm', 'संबंधित SM का नाम', 'SM concerned')}${inp('q3.page', 'पेज नंबर', 'Page number')}${inp('q3.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : '')],
     [`${hi} कुल कितने शंटिंग ऑर्डर बने, और क्या किसी में कोई कमी मिली?`, `${en} how many shunting orders were prepared, and was any deficiency found in them?`, () => `<div class="row">${inp('q4.n', 'कुल शंटिंग ऑर्डर', 'Total number. Write 0 if none.', { n: 1, w: 1 })}</div><div id="shunt">${shunt()}</div>`],
-    [`दिनांक <b class="dt">${d}</b> की रात 24:00 बजे हर काउंटर की रीडिंग क्या थी?`, `What was the reading of each counter at 24:00 hours on ${d}?<br>कोई काउंटर न हो या खराब हो, तभी खाली छोड़ें। Leave blank only if a counter is missing or not working.`, () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="9" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
+    [`दिनांक <b class="dt">${d}</b> की रात 24:00 बजे हर काउंटर की रीडिंग क्या थी?`, `What was the reading of each counter at 24:00 hours on ${d}?<br>पूरे 6 अंक लिखें, आगे के शून्य भी, जैसे 002187। Write all 6 digits, with zeros in front.<br>कोई काउंटर न हो या खराब हो, तभी खाली छोड़ें। Leave blank only if a counter is missing or not working.`, () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
     [`${hi} क्या कोई ट्रैफिक या पावर ब्लॉक लिया गया?`, `${en} was any traffic or power block taken?`, () => listQ('q6')],
     [`${hi} क्या कोई असामान्य घटना हुई?`, `${en} did any abnormality or unusual occurrence take place?`, () => YN('q7.y', F.d.q7.y) + (F.d.q7.y ? `<div class="row">${pick('q7.type', 'क्या हुआ?', 'What happened?', [['Signal passed at ON', 'सिग्नल ON पर पार'], ['Derailment', 'डिरेलमेंट'], ['Hot axle or brake binding', 'हॉट एक्सल / ब्रेक बाइंडिंग'], ['Train parting', 'ट्रेन पार्टिंग'], ['Loco or rake failure', 'लोको / रेक फेलियर'], ['OHE failure', 'OHE फेलियर'], ['Run over', 'रन ओवर'], ['Other', 'अन्य']])}${inp('q7.time', 'कितने बजे?', 'At what time?', { t: 'time' })}${inp('q7.train', 'गाड़ी नंबर', 'Train number, if any', { m: 60 })}${inp('q7.detail', 'पूरा विवरण', 'Full details', { w: 1, m: 600 })}</div>` : '')],
     [`${hi} क्या रिले रूम खोला गया?`, `${en} was the relay room opened?`, () => listQ('q8')],
@@ -428,18 +432,19 @@ const NS = {
   function known() {
     if (!BOOT.api) return null;
     try { const c = JSON.parse(mem.get(cacheKey()) || 'null'); if (c && c.code && c.counters.length) return c; } catch (e) { mem.del(cacheKey()); }
-    const s = LINK.get('s') || '', c = (LINK.get('c') || '').split('.').filter(x => /^[A-Z0-9]{1,8}$/.test(x)); return /^[A-Z0-9]{1,8}$/.test(s) && c.length ? { code: s, counters: c, hist: [] } : null;
+    const s = LINK.get('s') || '', c = (LINK.get('c') || '').split('.').filter(x => /^[A-Z0-9]{1,8}$/.test(x)); return /^[A-Z0-9]{1,8}$/.test(s) && c.length ? { code: s, counters: c, hist: [] } : ID && window.NS_C ? { code: ID.slice(2).toUpperCase(), counters: window.NS_C.split('.'), hist: [] } : null;
   }
   const noDates = r => fail('रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
   /* Opens the form at once from what is known; the server's answer is fitted in when it comes. */
+  const enterSS = () => call('enter', { id: ID }).then(r => { if (r.k) { auth.k = r.k; mem.set(idKey(), r.k); } return r.load || r; });
   async function openForm(code, back, date, k) {
-    const wait = call('load', { code }), t = k ? k.today || ist() : ''; wait.catch(() => 0); let me = null;
+    const wait = !back && ID && !auth.k ? enterSS() : call('load', { code }), t = k ? k.today || ist() : ''; wait.catch(() => 0); let me = null;
     if (k) {
       const dates = [1, 2].map(n => NS.addDays(t, -n)).filter((d, n) => k.start ? d >= k.start : !n).map(d => ({ d, sent: k.hist.some(h => h.d === d) }));
-      if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [] }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
+      if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [], wait }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
     }
     let r; try { r = await wait; } catch (e) { return me ? F === me && toast('इंटरनेट धीमा है। आप भरते रहें। / Slow connection. You can keep filling.') : fail(NET); }
-    if (me && F !== me) return; if (r.err && ID && !back) { mem.del(idKey()); mem.del(cacheKey()); return start(); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
+    if (me && F !== me) return; if (r.err && !r.pin && ID && !back && mem.get(idKey())) { mem.del(idKey()); mem.del(cacheKey()); auth.k = ''; F = null; return start(); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
     if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
@@ -456,7 +461,7 @@ const NS = {
     F.rev = true; form(); scrollTo(0, 0);
   }
   async function send() {
-    F.busy = true; redraw(); let r;
+    F.busy = true; redraw(); let r; if (!auth.k && ID) { await F.wait.catch(() => 0); if (!auth.k) await enterSS().catch(() => 0); if (!auth.k) { F.busy = false; redraw(); return toast(NET); } }
     try { r = await call('submit', { code: F.st.code, date: F.date, data: ready(), photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
     F.busy = false; if (r.invalid) { F.errs = r.invalid; return showErrs(); }
     if (r.err) { redraw(); return toast(r.err); }
@@ -632,8 +637,8 @@ const NS = {
       const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec), t = (B.tis || []).filter(x => !B.sec || x.sec.split(',').some(q => q.trim() === B.sec));
       const row = (a, b, id, href, open) => `<div class="lk"><div><b>${esc(a)}</b> <span class="mut">${esc(b)}</span><br><span class="url">/${esc(id)}</span></div><span class="two"><button type="button" class="btn sm pri2" ${open}>Open</button><button type="button" class="btn sm" data-copy="${esc(BASE + id)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
       return head('Links', 'Send each link once, only to the person it belongs to. The same link works every day.', secSel())
-      + (t.length && !asTI() ? card('TI links', 'The TI logs in with his own 10-digit CUG number', t.map(x => { const sc = x.sec.split(',')[0].trim(), id = 'ti' + sc.toLowerCase(); return row(sc, x.name, id, sendTo(x.mobile, `TI/${sc} नव संरक्षा\n${BASE + id}\n\nलॉगिन: आपका 10 अंकों का CUG नंबर। लिंक सेव कर लें।`), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`); }).join('')) : '')
-      + card('Station links', 'The SS enters the code once on his phone. After that the link opens directly.', l.length ? l.map(x => { const id = 'ss' + x.code.toLowerCase(); return row(x.code, 'code ' + x.pass, id, sendTo(x.mobile, `${x.code} नव संरक्षा रिपोर्ट\n${BASE + id}\n\nकोड: ${x.pass} (सिर्फ पहली बार डालना है)\nरोज़ सुबह ${D.cutoff} बजे से पहले इसी लिंक से भरें। कोड किसी और को न दें।`), `data-fill="${esc(x.code)}"`); }).join('') : none('Loading…'));
+      + (t.length && !asTI() ? card('TI links', 'The TI enters his CUG number, and his code only the first time on a phone', t.map(x => { const sc = x.sec.split(',')[0].trim(), id = 'ti' + sc.toLowerCase(); return row(sc, x.name + ', code ' + x.pass, id, sendTo(x.mobile, `TI/${sc} नव संरक्षा\n${BASE + id}\n\nलॉगिन: आपका 10 अंकों का CUG नंबर\nकोड: ${x.pass} (सिर्फ पहली बार)\nकोड किसी और को न दें।`), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`); }).join('')) : '')
+      + card('Station links', 'The link opens the form directly, with no login.', l.length ? l.map(x => { const id = 'ss' + x.code.toLowerCase(); return row(x.code, x.sec + ' section', id, sendTo(x.mobile, `${x.code} नव संरक्षा रिपोर्ट\n${BASE + id}\n\nरोज़ सुबह ${D.cutoff} बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें।`), `data-fill="${esc(x.code)}"`); }).join('') : none('Loading…'));
     }
   };
   const gears = (a, stn) => a.gears.length ? `<table class="tb"><thead><tr><th>Station</th><th>Gear</th><th class="r">Times</th><th class="r">Minutes</th></tr></thead><tbody>${a.gears.slice(0, 6).map(x => `<tr data-stn="${esc(x.code)}"><td><button type="button" class="lnk" data-stn="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.gear)}</td><td class="r">${x.n}</td><td class="r">${x.min}</td></tr>`).join('')}</tbody></table>` : none('No gear has failed twice in this period.');
@@ -649,18 +654,19 @@ const NS = {
     document.body.append(p); document.body.classList.add('printing'); print(); document.body.classList.remove('printing'); p.remove();
   }
   const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
-  const pin = (t, h, n) => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px"><button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
+  const pin = (t, h, n, two) => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px">${two ? '<label for="code">अपना 6 अंकों का कोड डालें / Enter your 6-digit code<br><small>सिर्फ पहली बार, यह आपके WhatsApp संदेश में है। / First time only. It is in your WhatsApp message.</small></label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px">' : ''}<button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
+  const TIQ = 'अपना 10 अंकों का CUG नंबर डालें / Enter your 10-digit CUG number', TIH = () => 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha';
   async function start() {
     if (BOOT.api && !auth.k && !ID) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
     if (ID) {
       const kept = (mem.get(idKey()) || '').split(' '); auth.k = kept[0];
       try { const q = (sessionStorage.getItem('ns1:p') || '').split(' '); if (auth.k && q[0] === auth.k) auth.p = q[1] || ''; } catch (e) { auth.p = ''; }
-      if (ID.slice(0, 2) === 'ti') { if (auth.k && auth.p) return board(); return pin('अपना 10 अंकों का CUG नंबर डालें / Enter your 10-digit CUG number', 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha'); }
-      if (!auth.k) return pin('स्टेशन का 6 अंकों का कोड डालें / Enter the 6-digit station code', ID.slice(2).toUpperCase() + ' नव संरक्षा रिपोर्ट', 'सिर्फ पहली बार, फिर यह फोन याद रखेगा। / Only the first time on this phone.');
+      if (ID.slice(0, 2) === 'ti') { if (auth.k && auth.p) return board(); return pin(TIQ, TIH(), '', !auth.k); }
     }
     const k = known(); if (k) return openForm(k.code, false, '', k);
     const role = !BOOT.api ? '' : LINK.get('r') === 'TI' ? 'TI' : (mem.get('ns1:r') || '').split(' ')[0] === auth.k.slice(0, 10) ? mem.get('ns1:r').split(' ')[1] : '';
     if (BOOT.api && (EMBED || role)) { if (auth.p) return board(); if (BOOT.keep) BOOT.keep(auth.k); return pin(role === 'TI' ? 'Enter your mobile number (10 digits)' : 'Enter your PIN'); }
+    if (ID) return openForm(ID.slice(2).toUpperCase(), false, '', null);
     let r; const w = call('load', {}); try { r = await w; } catch (e) { return fail(NET); }
     if (r.station) return openForm(r.station.code, false, '', { code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near });
     return r.pin ? pin(r.err) : board();
@@ -690,7 +696,7 @@ const NS = {
   app.addEventListener('input', e => {
     const d = e.target.dataset; if (!F) return; F.touched = true;
     if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
-    if (d.cnt) { F.d.q5.vals[d.cnt] = e.target.value; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
+    if (d.cnt) { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; F.d.q5.vals[d.cnt] = v; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
   app.addEventListener('click', e => { if (e.target.type === 'date' && e.target.closest('.dbox')) { try { e.target.showPicker(); } catch (x) { return; } } });
   app.addEventListener('change', e => { const t = e.target; if (t.id === 'photo' && t.files[0]) shrink(t.files[0]); if (t.id === 'sec') { B[B.tab === 'section' ? 'ssec' : 'sec'] = t.value; B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
@@ -698,10 +704,11 @@ const NS = {
     e.preventDefault(); const d = e.target.dataset;
     if ('pin' in d) {
       const v = $('#pin').value.trim(); if (!v) return; const ti = ID.slice(0, 2) === 'ti', kept = (mem.get(idKey()) || '').split(' ');
-      if (!ID) { auth.p = v; return board(); } if (ti && kept[0] && kept[1] === sum(v)) { auth.k = kept[0]; auth.p = v; return board(); }
+      if (!ti) { auth.p = v; return board(); } if (kept[0] && kept[1] === sum(v)) { auth.k = kept[0]; auth.p = v; return board(); }
+      if (!$('#code')) { pin(TIQ, TIH(), '', true); $('#pin').value = v; $('#code').focus(); return; }
       const bt = e.target.querySelector('button'); bt.disabled = true; bt.textContent = 'खुल रहा है… / Opening…';
-      const r = await ask('enter', { id: ID, code: v }).catch(() => ({ err: NET, pin: 1 })); if (r.err) return pin(r.err, ti ? 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha' : ID.slice(2).toUpperCase() + ' नव संरक्षा रिपोर्ट');
-      auth.k = r.k; mem.set(idKey(), r.k + (ti ? ' ' + sum(v) : '')); if (ti) { auth.p = v; return board(); } return start();
+      const r = await ask('enter', { id: ID, code: v, pass: $('#code').value.trim() }).catch(() => ({ err: NET, pin: 1 })); if (r.err) { pin(r.err, TIH(), '', true); $('#pin').value = v; return; }
+      auth.k = r.k; auth.p = v; mem.set(idKey(), r.k + ' ' + sum(v)); return board();
     }
     if (d.close) { const remark = $('#rem').value.trim(), r = await call('close', { id: d.close, remark }).catch(() => ({ err: NET })); if (r.err) return toast(r.err); const id = d.close, m = id.split('|'), q = D.by[m[0] + '|' + m[1]], f = q.flags.find(x => x.k === m[2]); D.acts.push({ id, at: D.now, by: D.name, remark, t: f.t }); index(); B.closing = ''; view(true); toast('Closed. The station will see your remark.'); }
   });
