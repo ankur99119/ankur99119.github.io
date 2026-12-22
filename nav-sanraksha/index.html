@@ -75,7 +75,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.cal button{min-height:26px;padding:0;border:0;border-radius:5px}.bd .cal .o{background:var(--s3)}.bd .cal .l{background:var(--s4)}.bd .cal .e{background:#7a6ff0}.bd .cal .w{background:var(--s2)}.bd .cal .m{background:var(--crit)}.bd .cal .g{background:light-dark(#c3c8d2,#46516b)}.bd .cal .z{background:var(--sf2)}.cal button:hover{outline:2px solid var(--ink)}
 .cols{position:relative;display:flex;align-items:flex-end;gap:2px;min-height:170px;border-bottom:1px solid var(--grid);border-top:1px dashed var(--grid)}.cols i{flex:1;align-self:stretch;display:flex;align-items:flex-end}.cols u{display:block;width:100%;border-radius:3px 3px 0 0;min-height:1px}.cols i:hover u{filter:brightness(1.2)}.hi{margin:0 0 6px!important}.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px!important}
 .ctr{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)}.ctr:last-child{border:0}.ctr svg{width:100%;height:28px}.ctr polyline{fill:none;stroke:var(--s1);stroke-width:1.8;vector-effect:non-scaling-stroke}.ctr span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.ctr small{display:block;font-weight:400}
-.lk .two{display:flex;gap:8px}.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}.cv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px!important;font-size:13px}.row2{display:flex;gap:8px;margin-top:16px!important}.bd dialog{background:var(--sf);color:var(--ink)}
+.lk .two{display:flex;gap:8px}.lk .url{font-size:13px;color:var(--ink2)}.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}.cv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px!important;font-size:13px}.row2{display:flex;gap:8px;margin-top:16px!important}.bd dialog{background:var(--sf);color:var(--ink)}
 @media(min-width:1101px){.kpis.five{grid-template-columns:1.2fr repeat(4,1fr)}}
 .dbox{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;border:1px solid var(--edge2);border-radius:8px;background:var(--sf2);padding:8px 12px;font-size:13px;cursor:pointer}.dbox b{font-weight:600;font-variant-numeric:tabular-nums}.dbox small{font-size:12px;color:var(--ink3)}.dbox input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}.dbox:focus-within{outline:3px solid var(--late);outline-offset:2px}
 .bd .tb th,.bd .tb td,.bd .tb .r{text-align:center;padding-left:8px;padding-right:8px;vertical-align:middle}.bd .tb .lnk{justify-content:center}.kpi s,.ht s{text-decoration:none}.kpi b s{color:var(--ink3)}
@@ -267,7 +267,8 @@ const NS = {
   unpack(a, sec) { const d = Object.assign({}, NS.NORMAL, a[9]); if (d.k) { d.q2 = { y: false, rows: [], chk: d.k }; delete d.k; } d.q5 = { vals: a[7], why: a[8] }; return { code: a[0], sec, date: a[1], at: a[2], ontime: !!a[3], by: a[4], role: a[5] || 'SS', photo: a[6], d, flags: a[10] }; },
   /* One entry point for every request. db is Google Sheets on the server. */
   handle(db, auth, action, p) {
-    p = p || {}; const cfg = db.config(), today = db.today(), user = db.user(auth || {});
+    p = p || {}; if (action === 'enter') return db.enter(String(p.id || ''), String(p.code || '').trim());
+    const cfg = db.config(), today = db.today(), user = db.user(auth || {});
     if (!user) return { err: 'यह लिंक मान्य नहीं है। अपने TI से नया लिंक लें। / This link is not valid. Ask your TI for a new one.' };
     if (user.err) return user;
     const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => user.role === 'DTI' || user.role === 'VIEW' || user.secs.indexOf(s.sec) >= 0);
@@ -304,7 +305,7 @@ const NS = {
       if (db.actions(s.code).some(a => a.id === p.id)) return { err: 'Already closed' };
       db.saveAction({ at: db.now(), id: p.id, code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
     }
-    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, url: db.link(s.code), mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
+    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, pass: db.pass(s.code), mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
     if (action === 'photo') {
       const r = db.reports(String(p.date)).filter(x => x.code === p.code && x.date === p.date && secs[x.sec])[0]; if (!r || !r.photo) return { err: 'No photo' };
       return { img: db.photo(r.photo) };
@@ -316,9 +317,9 @@ const NS = {
 </script>
 <script>
 {
-  const m = /k=([a-z0-9]{20,64})/.exec(location.hash), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
+  const m = /k=([a-z0-9]{20,64})/.exec(location.hash), id = /\/((?:ss|ti)[a-z0-9]{1,8})(?:\.html)?$/.exec(location.pathname), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
   if (window.top !== window.self) document.documentElement.classList.add('embed');
-  window.NS_BOOT = { k: m ? m[1] : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec', keep: f.set };
+  window.NS_BOOT = { id: id && !m ? id[1] : '', k: m ? m[1] : id ? '' : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec', keep: f.set };
 }
 </script>
 <script>
@@ -330,6 +331,7 @@ const NS = {
   const ask = (action, p) => BOOT.api ? fetch(BOOT.api, { method: 'POST', credentials: 'omit', body: JSON.stringify({ auth, action, payload: p || {} }) }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }) : new Promise((ok, no) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(no).api(auth, action, p || {}));
   /* Google's server is sometimes slow to wake. If a read takes over 5 seconds, ask once more and use whichever answer comes first. */
   const call = (action, p) => { const a = ask(action, p); if (action === 'submit' || action === 'close') return a; return new Promise((ok, no) => { let left = 1, t = setTimeout(() => { left++; go2(ask(action, p)); }, 5000); const go2 = x => x.then(r => { clearTimeout(t); ok(r); }, e => { if (!--left) { clearTimeout(t); no(e); } }); go2(a); }); };
+  const ID = BOOT.id || '', idKey = () => 'ns1:id:' + ID, BASE = 'https:/' + '/ankur99119.github.io/nav-sanraksha/', sum = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const LINK = new URLSearchParams(location.hash.slice(1)), ist = () => new Date(Date.now() + 198e5).toISOString().slice(0, 10);
   let tt; const toast = t => { const o = $('.toast'); if (o) o.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 4500); };
   const NET = 'इंटरनेट नहीं मिला। लिखा हुआ सुरक्षित है, दोबारा भेजें। / No connection. Your entry is kept, please try again.';
@@ -437,7 +439,7 @@ const NS = {
       if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [] }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
     }
     let r; try { r = await wait; } catch (e) { return me ? F === me && toast('इंटरनेट धीमा है। आप भरते रहें। / Slow connection. You can keep filling.') : fail(NET); }
-    if (me && F !== me) return; if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
+    if (me && F !== me) return; if (r.err && ID && !back) { mem.del(idKey()); mem.del(cacheKey()); return start(); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
     if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
@@ -492,7 +494,7 @@ const NS = {
     F = null; const back = keep && B;
     if (!back) { B = { tab: 'today', from: '', to: '', date: '', sec: '', stn: '', pts: 'day', more: 0, closing: '' }; app.className = 'bd'; app.innerHTML = '<div class="view"><div class="kpis">' + '<div class="kpi sk"></div>'.repeat(4) + '</div><div class="card sk" style="height:260px"></div></div>'; }
     let saved = null; if (!D && auth.p && BOOT.api) { try { const c = JSON.parse(sessionStorage.getItem('ns1:d') || 'null'); if (c && c[0] === auth.k) saved = c[1]; } catch (e) { saved = null; } }
-    if (saved) take(saved); else if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) { try { sessionStorage.removeItem('ns1:p'); sessionStorage.removeItem('ns1:d'); } catch (e) { auth.x = 0; } return r.pin ? pin(r.err) : fail(r.err); } if (BOOT.api) { try { if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; } mem.set('ns1:r', auth.k.slice(0, 10) + ' ' + r.role); if (BOOT.keep) BOOT.keep(auth.k); } take(r); }
+    if (saved) take(saved); else if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) { try { sessionStorage.removeItem('ns1:p'); sessionStorage.removeItem('ns1:d'); } catch (e) { auth.x = 0; } return r.pin ? pin(r.err) : fail(r.err); } if (BOOT.api) { try { if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; } mem.set('ns1:r', auth.k.slice(0, 10) + ' ' + r.role); if (BOOT.keep && !ID) BOOT.keep(auth.k); } take(r); }
     if (!B.date) B.date = D.last; if (D.secs.length === 1) B.sec = D.secs[0];
     shell(); if (D.role === 'DTI') getLinks(); if (saved || !D.full) more();
   }
@@ -627,11 +629,11 @@ const NS = {
       + `<div class="g2">${z.secs.length > 1 ? goodCard(z) : ctrCard(z)}${nilCard(z)}</div>`;
     },
     links() {
-      const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec), t = (B.tis || []).filter(x => !B.sec || x.sec.split(',').some(q => q.trim() === B.sec)), send = (mob, text) => 'https:/' + '/wa.me/' + (/^\d{10}$/.test(mob) ? '91' + mob : '') + '?text=' + encodeURIComponent(text);
-      const row = (a, b, url, href, open) => `<div class="lk"><div><b>${esc(a)}</b><br><span class="mut">${esc(b)}</span></div><span class="two"><button type="button" class="btn sm pri2" ${open}>Open</button><button type="button" class="btn sm" data-copy="${esc(url)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
+      const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec), t = (B.tis || []).filter(x => !B.sec || x.sec.split(',').some(q => q.trim() === B.sec));
+      const row = (a, b, id, href, open) => `<div class="lk"><div><b>${esc(a)}</b> <span class="mut">${esc(b)}</span><br><span class="url">/${esc(id)}</span></div><span class="two"><button type="button" class="btn sm pri2" ${open}>Open</button><button type="button" class="btn sm" data-copy="${esc(BASE + id)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
       return head('Links', 'Send each link once, only to the person it belongs to. The same link works every day.', secSel())
-      + (t.length && !asTI() ? card('TI links', 'The TI logs in with his own 10-digit CUG number', t.map(x => row(x.sec, x.name, x.url, send(x.mobile, 'नव संरक्षा Online - TI/' + x.sec + '\nयह आपका निजी लिंक है, सेव कर लें। लॉगिन के लिए अपना 10 अंकों का CUG नंबर डालें। इसे आगे न भेजें:\n' + x.url), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`)).join('')) : '')
-      + card('Station links', 'One for each station. The SS needs no login.', l.length ? l.map(x => row(x.code, x.sec + ' section', x.url, send(x.mobile, x.code + ' नव संरक्षा रिपोर्ट' + '\nरोज़ सुबह ' + D.cutoff + ' बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें, यह रोज़ काम करेगा। इसे आगे न भेजें:\n' + x.url), `data-fill="${esc(x.code)}"`)).join('') : none('Loading…'));
+      + (t.length && !asTI() ? card('TI links', 'The TI logs in with his own 10-digit CUG number', t.map(x => { const sc = x.sec.split(',')[0].trim(), id = 'ti' + sc.toLowerCase(); return row(sc, x.name, id, sendTo(x.mobile, `TI/${sc} नव संरक्षा\n${BASE + id}\n\nलॉगिन: आपका 10 अंकों का CUG नंबर। लिंक सेव कर लें।`), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`); }).join('')) : '')
+      + card('Station links', 'The SS enters the code once on his phone. After that the link opens directly.', l.length ? l.map(x => { const id = 'ss' + x.code.toLowerCase(); return row(x.code, 'code ' + x.pass, id, sendTo(x.mobile, `${x.code} नव संरक्षा रिपोर्ट\n${BASE + id}\n\nकोड: ${x.pass} (सिर्फ पहली बार डालना है)\nरोज़ सुबह ${D.cutoff} बजे से पहले इसी लिंक से भरें। कोड किसी और को न दें।`), `data-fill="${esc(x.code)}"`); }).join('') : none('Loading…'));
     }
   };
   const gears = (a, stn) => a.gears.length ? `<table class="tb"><thead><tr><th>Station</th><th>Gear</th><th class="r">Times</th><th class="r">Minutes</th></tr></thead><tbody>${a.gears.slice(0, 6).map(x => `<tr data-stn="${esc(x.code)}"><td><button type="button" class="lnk" data-stn="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.gear)}</td><td class="r">${x.n}</td><td class="r">${x.min}</td></tr>`).join('')}</tbody></table>` : none('No gear has failed twice in this period.');
@@ -647,9 +649,15 @@ const NS = {
     document.body.append(p); document.body.classList.add('printing'); print(); document.body.classList.remove('printing'); p.remove();
   }
   const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
-  const pin = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>Nav Sanraksha</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px"><button class="pri">Open</button></form></main>`; };
+  const pin = (t, h, n) => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px"><button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
   async function start() {
-    if (BOOT.api && !auth.k) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
+    if (BOOT.api && !auth.k && !ID) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
+    if (ID) {
+      const kept = (mem.get(idKey()) || '').split(' '); auth.k = kept[0];
+      try { const q = (sessionStorage.getItem('ns1:p') || '').split(' '); if (auth.k && q[0] === auth.k) auth.p = q[1] || ''; } catch (e) { auth.p = ''; }
+      if (ID.slice(0, 2) === 'ti') { if (auth.k && auth.p) return board(); return pin('अपना 10 अंकों का CUG नंबर डालें / Enter your 10-digit CUG number', 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha'); }
+      if (!auth.k) return pin('स्टेशन का 6 अंकों का कोड डालें / Enter the 6-digit station code', ID.slice(2).toUpperCase() + ' नव संरक्षा रिपोर्ट', 'सिर्फ पहली बार, फिर यह फोन याद रखेगा। / Only the first time on this phone.');
+    }
     const k = known(); if (k) return openForm(k.code, false, '', k);
     const role = !BOOT.api ? '' : LINK.get('r') === 'TI' ? 'TI' : (mem.get('ns1:r') || '').split(' ')[0] === auth.k.slice(0, 10) ? mem.get('ns1:r').split(' ')[1] : '';
     if (BOOT.api && (EMBED || role)) { if (auth.p) return board(); if (BOOT.keep) BOOT.keep(auth.k); return pin(role === 'TI' ? 'Enter your mobile number (10 digits)' : 'Enter your PIN'); }
@@ -688,7 +696,13 @@ const NS = {
   app.addEventListener('change', e => { const t = e.target; if (t.id === 'photo' && t.files[0]) shrink(t.files[0]); if (t.id === 'sec') { B[B.tab === 'section' ? 'ssec' : 'sec'] = t.value; B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
   app.addEventListener('submit', async e => {
     e.preventDefault(); const d = e.target.dataset;
-    if ('pin' in d) { auth.p = $('#pin').value.trim(); if (auth.p) board(); }
+    if ('pin' in d) {
+      const v = $('#pin').value.trim(); if (!v) return; const ti = ID.slice(0, 2) === 'ti', kept = (mem.get(idKey()) || '').split(' ');
+      if (!ID) { auth.p = v; return board(); } if (ti && kept[0] && kept[1] === sum(v)) { auth.k = kept[0]; auth.p = v; return board(); }
+      const bt = e.target.querySelector('button'); bt.disabled = true; bt.textContent = 'खुल रहा है… / Opening…';
+      const r = await ask('enter', { id: ID, code: v }).catch(() => ({ err: NET, pin: 1 })); if (r.err) return pin(r.err, ti ? 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha' : ID.slice(2).toUpperCase() + ' नव संरक्षा रिपोर्ट');
+      auth.k = r.k; mem.set(idKey(), r.k + (ti ? ' ' + sum(v) : '')); if (ti) { auth.p = v; return board(); } return start();
+    }
     if (d.close) { const remark = $('#rem').value.trim(), r = await call('close', { id: d.close, remark }).catch(() => ({ err: NET })); if (r.err) return toast(r.err); const id = d.close, m = id.split('|'), q = D.by[m[0] + '|' + m[1]], f = q.flags.find(x => x.k === m[2]); D.acts.push({ id, at: D.now, by: D.name, remark, t: f.t }); index(); B.closing = ''; view(true); toast('Closed. The station will see your remark.'); }
   });
   window.nsOpen = a => { auth = a; D = null; B = null; start(); };
