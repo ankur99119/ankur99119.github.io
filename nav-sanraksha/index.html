@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Nav Sanraksha online</title>
+<meta name="claude:search" content="Nav Sanraksha (Ninefold Safety) online: a phone form in Hindi and English for railway station safety reports, with a section view and a divisional dashboard of submissions, open points and trends. Blue and white working tool.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--soft:light-dark(#f3f2ee,#182133);--ink:light-dark(#121826,#eef1f7);--dim:light-dark(#565e6e,#a7b0c2);--line:light-dark(#d5d5d0,#33405a);--main:light-dark(#0b3a82,#12408a);--on:#ffffff;--link:light-dark(#0b3a82,#9cc0ff);--red:light-dark(#b3201a,#ff8a80);--amber:light-dark(#8a5200,#ffc266);--green:light-dark(#17693a,#7ddba0);--late:light-dark(#e09a2b,#d9962f);--bad:light-dark(#c4382f,#d0584f);--ok:light-dark(#2c7a4b,#3f9a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800}h2{font-size:21px;line-height:1.25;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 16px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pri{background:var(--main);border-color:var(--main);color:var(--on)}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--late);outline-offset:2px}
+.scroll{overflow-x:auto}small,.dim{color:var(--dim);font-size:14px}
+.wrap{max-width:1200px;margin:auto;padding:0 16px}.slim{max-width:620px}
+.band{background:var(--main);color:var(--on)}.band .dim{color:#d5e1f7}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--dim);font-size:14px}.r{text-align:right;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}table{font-size:10px}.band{background:none;color:#000}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wrap" style="padding:40px 16px">लोड हो रहा है… / Loading…</p></div>
+<style>
+.f header{padding:18px 0}.f .days{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.f .days button{background:transparent;color:var(--on);border-color:#7fa3de}.f .days .on{background:var(--on);color:#0b3a82}
+.q{padding:20px 0;border-bottom:1px solid var(--line)}.q h2 small{display:block;font-weight:400;margin-top:2px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yn button{min-height:54px;font-size:18px}.yn .on,.pick .on{background:var(--main);border-color:var(--main);color:var(--on)}
+.row{background:var(--soft);border-radius:10px;padding:14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.row .w{grid-column:1/-1}.row label,.lab{display:block;font-size:15px;font-weight:600}.row label small{font-weight:400}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.pick button{flex:1 1 auto;padding:8px 10px}
+.cnt{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin-top:12px}.cnt button{padding:8px}.cnt span{grid-column:2/-1}
+.err{color:var(--red);font-weight:600;margin-top:10px}.warn{color:var(--amber);font-weight:600}.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}
+.send{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0}.send button{width:100%;min-height:56px;font-size:19px}
+.done{padding:36px 16px}.done h1{color:var(--green)}
+.b header{padding:22px 0 0}.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}.top .ctl{display:flex;gap:8px;flex-wrap:wrap}.top select,.top input{width:auto;background:var(--bg);color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-top:18px}.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--on);flex:none;padding:8px 14px}.tabs .on{background:var(--bg);color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:24px 0;border-bottom:1px solid var(--line)}.kp b{display:block;font-size:38px;line-height:1.05;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:26px 0}.two>section>p.dim{margin:2px 0 10px}.full{grid-column:1/-1}
+.bar{display:grid;grid-template-columns:58px minmax(0,1fr) 78px;gap:10px;align-items:center;padding:4px 0;font-size:15px}.bar div{display:flex;height:16px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:4px 12px;font-size:15px}
+.pt{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.pt .s3{color:var(--red)}.pt .s2{color:var(--amber)}.pt .s1{color:var(--dim)}.pt form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.pt form input{flex:1 1 220px;width:auto}
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}.cols i{flex:1;background:var(--main);min-height:1px;border-radius:2px 2px 0 0}.ax{display:flex;justify-content:space-between}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(640px,94vw);max-height:88vh}dialog::backdrop{background:rgba(5,10,20,.6)}dialog img{max-width:100%;margin-top:12px}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;z-index:9}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:26px}.kp{grid-template-columns:1fr 1fr}.kp b{font-size:32px}h1{font-size:28px}.pt{grid-template-columns:60px minmax(0,1fr)}.pt>button{grid-column:2}}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+/* Shared rules: used by the Google Apps Script server and by the demo page. */
+const NS = {
+  DEFAULT_COUNTERS: ['EGGZ', 'EUYZ', 'EUUYZ', 'COGGZ', 'EWZ'],
+  REGISTERS: ['Train Signal Register (TSR)', 'Private Number Book', 'SI-26 Failure Register', 'Relay Room Opening Register', 'Shunting Order Register', 'Counter Reading Register'],
+  addDays(d, n) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); },
+  dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); },
+  isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')); },
+  dmy(s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; },
+  mins(t) { return /^\d{2}:\d{2}$/.test(t || '') ? (+t.slice(0, 2)) * 60 + (+t.slice(3)) : null; },
+  dur(a, b) { const x = NS.mins(a), y = NS.mins(b); if (x === null || y === null) return null; return y >= x ? y - x : y + 1440 - x; },
+  dailyRegister(code, date) { let h = 7; for (const c of code + date) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NS.REGISTERS[h % NS.REGISTERS.length]; },
+  blank(counters) {
+    const v = {}; counters.forEach(c => v[c] = '');
+    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [] }, q3: { ok: null, detail: '' }, q4: { n: '', ok: null, detail: '' }, q5: { vals: v, why: '' }, q6: { y: null, rows: [] }, q7: { y: null, detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '' }, photoWhy: '' };
+  },
+  ROWS: {
+    q1: { s: ['gear', 'type', 'from', 'to', 'trains', 'remarks', 'authNo'], b: ['auth', 'authOk'] },
+    q2: { s: ['reg', 'page', 'sm', 'shift', 'detail'], b: [] },
+    q6: { s: ['type', 'loc', 'adj', 'from', 'to', 'burst', 'reason', 'how', 'authNo'], b: ['machine', 'authOk'] },
+    q8: { s: ['from', 'to', 'purpose', 'by'], b: ['doc'] }
+  },
+  /* Keeps only known fields, as short text, numbers or yes/no. */
+  clean(r, counters) {
+    const s = (x, n) => String(x === undefined || x === null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300);
+    const b = x => x === true ? true : x === false ? false : null;
+    const num = x => /^\d{1,9}$/.test(s(x)) ? s(x) : '';
+    r = r || {}; const o = NS.blank(counters); o.name = s(r.name, 60); o.photoWhy = s(r.photoWhy, 120);
+    ['q1', 'q2', 'q6', 'q8'].forEach(q => {
+      const a = r[q] || {}; o[q].y = b(a.y);
+      if (o[q].y && Array.isArray(a.rows)) o[q].rows = a.rows.slice(0, 20).map(row => { const n = {}; NS.ROWS[q].s.forEach(k => n[k] = s(row[k])); NS.ROWS[q].b.forEach(k => n[k] = b(row[k])); return n; });
+    });
+    o.q6.rows.forEach(x => { x.burst = num(x.burst); x.adj = x.adj.toUpperCase(); });
+    const g = k => r[k] || {};
+    o.q3 = { ok: b(g('q3').ok), detail: s(g('q3').detail) };
+    o.q4 = { n: num(g('q4').n), ok: b(g('q4').ok), detail: s(g('q4').detail) };
+    counters.forEach(c => { const v = s((g('q5').vals || {})[c]).toUpperCase(); o.q5.vals[c] = v === 'NA' ? 'NA' : num(v); });
+    o.q5.why = s(g('q5').why);
+    o.q7 = { y: b(g('q7').y), detail: s(g('q7').detail, 600) };
+    o.q9 = { y: b(g('q9').y), pme: num(g('q9').pme), ref: num(g('q9').ref), camp: num(g('q9').camp), detail: s(g('q9').detail) };
+    return o;
+  },
+  prevCounters(hist, date) { return (hist || []).filter(h => h.d < date).sort((a, b) => a.d < b.d ? 1 : -1); },
+  counterCheck(vals, hist, date) {
+    const past = NS.prevCounters(hist, date), out = {};
+    Object.keys(vals).forEach(c => {
+      const seen = past.filter(h => /^\d+$/.test(h.v[c] || '')), v = vals[c];
+      if (!/^\d+$/.test(v) || !seen.length) { out[c] = { prev: seen.length ? +seen[0].v[c] : null, delta: null, state: 'ok' }; return; }
+      const prev = +seen[0].v[c], gap = Math.max(1, NS.dayDiff(seen[0].d, date)), delta = +v - prev, ds = [];
+      for (let i = 0; i + 1 < seen.length; i++) { const x = (+seen[i].v[c] - +seen[i + 1].v[c]) / Math.max(1, NS.dayDiff(seen[i + 1].d, seen[i].d)); if (x >= 0) ds.push(x); }
+      const avg = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : 0;
+      const jump = ds.length >= 7 && delta / gap > 10 && delta / gap > 3 * avg;
+      out[c] = { prev, delta, avg, state: delta < 0 ? 'less' : jump ? 'jump' : 'ok' };
+    });
+    return out;
+  },
+  /* What stops a report from being sent. Each item: [question number, Hindi, English]. */
+  validate(d, hist, date) {
+    const e = [], add = (q, hi, en) => e.push([q, hi, en]);
+    const rowsNeeded = (q, n) => { if (d['q' + q].y === null) add(q, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d['q' + q].y && !d['q' + q].rows.length) add(q, 'विवरण भरें', 'Add the details'); };
+    if (d.name.length < 3) add(0, 'अपना नाम लिखें', 'Write your name');
+    rowsNeeded(1); d.q1.rows.forEach(r => {
+      if (!r.gear || NS.mins(r.from) === null || r.auth === null) add(1, 'गियर, समय और अथॉरिटी भरें', 'Fill gear, start time and whether authority was issued');
+      else if (r.auth && (!r.authNo || r.authOk === null)) add(1, 'अथॉरिटी का विवरण भरें', 'Fill the authority details');
+      if (NS.mins(r.to) !== null && !r.remarks) add(1, 'S&T की टिप्पणी भरें', 'Fill the S&T remarks');
+    });
+    rowsNeeded(2); d.q2.rows.forEach(r => { if (!r.reg || !r.page || !r.sm || !r.shift) add(2, 'रजिस्टर, पेज, SM का नाम और शिफ्ट भरें', 'Fill register, page, SM name and shift'); });
+    if (d.q3.ok === null) add(3, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (!d.q3.ok && !d.q3.detail) add(3, 'कमी लिखें', 'Write what was wrong');
+    if (d.q4.n === '') add(4, 'संख्या भरें (0 भी लिखें)', 'Fill the number, even if 0'); else if (+d.q4.n > 0 && d.q4.ok === null) add(4, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (+d.q4.n > 0 && !d.q4.ok && !d.q4.detail) add(4, 'कमी लिखें', 'Write what was wrong');
+    if (Object.keys(d.q5.vals).some(c => d.q5.vals[c] === '')) add(5, 'सभी काउंटर भरें', 'Fill every counter');
+    const cc = NS.counterCheck(d.q5.vals, hist, date);
+    if (Object.keys(cc).some(c => cc[c].state !== 'ok') && !d.q5.why) add(5, 'काउंटर के अंतर का कारण लिखें', 'Write the reason for the unusual counter');
+    rowsNeeded(6); d.q6.rows.forEach(r => {
+      if (!r.type || !r.loc || !r.reason || NS.dur(r.from, r.to) === null || r.machine === null) add(6, 'ब्लॉक का प्रकार, जगह, समय, कारण और मशीन भरें', 'Fill block type, place, times, reason and machine movement');
+      else if (r.machine && !r.how) add(6, 'मशीन कैसे चली, चुनें', 'Choose how the machine moved');
+      else if (r.how === 'Authority' && (!r.authNo || r.authOk === null)) add(6, 'अथॉरिटी का विवरण भरें', 'Fill the authority details');
+    });
+    if (d.q7.y === null) add(7, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d.q7.y && !d.q7.detail) add(7, 'विवरण भरें', 'Add the details');
+    rowsNeeded(8); d.q8.rows.forEach(r => { if (NS.dur(r.from, r.to) === null || !r.purpose || r.doc === null) add(8, 'समय, कारण और रजिस्टर एंट्री भरें', 'Fill times, reason and register entry'); });
+    if (d.q9.y === null) add(9, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d.q9.y && !(+d.q9.pme + +d.q9.ref + +d.q9.camp)) add(9, 'संख्या भरें', 'Fill the numbers');
+    return e;
+  },
+  /* Points the TI must look at. sev 3 = act today, 2 = check, 1 = verify when convenient. */
+  flags(d, hist, date, hasPhoto, reg) {
+    const f = [], add = (k, sev, q, t) => f.push({ k, sev, q, t });
+    d.q1.rows.forEach((r, i) => {
+      const g = r.gear || 'Gear not named', m = NS.dur(r.from, r.to);
+      if (r.auth && r.authOk === false) add('q1.' + i + '.a', 3, 1, g + ': authority not correctly prepared');
+      if (m === null && r.from) add('q1.' + i + '.o', 3, 1, g + ': failure not rectified by 24:00');
+      if (!r.gear || !r.remarks || r.auth === null) add('q1.' + i + '.i', 2, 1, g + ': failure details incomplete' + (!r.remarks ? ', no S&T remarks' : '') + (r.auth === null ? ', authority not stated' : ''));
+      else if (r.auth) add('q1.' + i + '.v', 1, 1, g + ': authority issued during failure, verify');
+    });
+    d.q2.rows.forEach((r, i) => add('q2.' + i, 2, 2, 'Cutting/overwriting in ' + r.reg + ', page ' + r.page + ', SM ' + r.sm + ', ' + r.shift));
+    if (d.q3.ok === false) add('q3', 3, 3, 'Private Number Book not filled properly: ' + d.q3.detail);
+    if (d.q3.ok === null) add('q3.n', 2, 3, 'Private Number Book: question not answered');
+    if (d.q4.n === '') add('q4.n', 2, 4, 'Number of shunting orders not given');
+    if (+d.q4.n > 0 && d.q4.ok === false) add('q4', 3, 4, 'Shunting orders not filled properly: ' + d.q4.detail);
+    const cc = NS.counterCheck(d.q5.vals, hist, date);
+    Object.keys(cc).forEach(c => {
+      const x = cc[c];
+      if (x.state === 'less') add('q5.' + c, 3, 5, c + ' reads lower than last time (' + x.prev + ' to ' + d.q5.vals[c] + '). Reason: ' + (d.q5.why || 'none'));
+      if (x.state === 'jump') add('q5.' + c, 2, 5, c + ' rose by ' + x.delta + ' (usual about ' + Math.round(x.avg) + ' a day). Reason: ' + (d.q5.why || 'none'));
+    });
+    d.q6.rows.forEach((r, i) => {
+      const w = 'Block ' + (r.loc || '(place not given)');
+      if (r.machine && r.how === 'Authority' && r.authOk === false) add('q6.' + i + '.a', 3, 6, w + ': machine/tower wagon authority not correct');
+      if (!r.reason || !r.loc || !r.from || r.machine === null) add('q6.' + i + '.i', 2, 6, w + ': ' + [!r.from && 'time', !r.reason && 'reason', r.machine === null && 'machine movement'].filter(Boolean).join(', ') + ' not given');
+      if (+r.burst > 0) add('q6.' + i + '.b', 2, 6, w + ' burst by ' + r.burst + ' min' + (d.q7.y ? '' : ', but abnormalities reported NIL'));
+    });
+    if (d.q7.y) add('q7', 2, 7, 'Abnormality: ' + d.q7.detail);
+    d.q8.rows.forEach((r, i) => {
+      if (r.doc === false) add('q8.' + i, 3, 8, 'Relay room opened ' + r.from + '-' + r.to + ' without entry in TSR and relay room register');
+      if (!r.purpose) add('q8.' + i + '.i', 2, 8, 'Relay room opened ' + r.from + '-' + r.to + ', reason not given');
+    });
+    if (reg && !hasPhoto) add('photo', 1, 10, 'No photo of ' + reg + (d.photoWhy ? ': ' + d.photoWhy : ''));
+    return f;
+  },
+  isNil(d) { return !d.q1.y && !d.q2.y && d.q3.ok !== false && d.q4.ok !== false && !d.q6.y && !d.q7.y && !d.q8.y; },
+  burst(d) { return d.q6.rows.reduce((a, r) => a + (+r.burst || 0), 0); },
+  staffDue(d) { return (+d.q9.pme || 0) + (+d.q9.ref || 0) + (+d.q9.camp || 0); },
+  /* Blocks shared with a neighbouring station whose own report shows no matching time. */
+  mismatches(reps) {
+    const by = {}, out = []; reps.forEach(r => by[r.code + '|' + r.date] = r);
+    reps.forEach(r => r.d.q6.rows.forEach(b => {
+      const o = b.adj && by[b.adj + '|' + r.date]; if (!o) return;
+      const near = (x, y) => Math.abs((NS.mins(x) || 0) - (NS.mins(y) || 0)) <= 5;
+      if (!o.d.q6.rows.some(x => near(x.from, b.from) && near(x.to, b.to))) out.push({ date: r.date, a: r.code, b: b.adj, t: b.from + '-' + b.to, other: o.d.q6.rows.map(x => x.from + '-' + x.to).join(', ') || 'no block' });
+    }));
+    return out;
+  },
+  aggregate(reps, stations, actions, start, today, days) {
+    const last = NS.addDays(today, -1), first = [NS.addDays(today, -days), start].sort()[1];
+    const span = Math.max(0, NS.dayDiff(first, last) + 1), done = {}; actions.forEach(a => done[a.id] = 1);
+    const day = {}; for (let i = 0; i < span; i++) day[NS.addDays(first, i)] = { sub: 0, fail: 0, burst: 0, relay: 0 };
+    const sec = {}; stations.forEach(s => (sec[s.sec] = sec[s.sec] || { sec: s.sec, n: 0, sub: 0, ontime: 0, fail: 0, blocks: 0, burst: 0, open: 0, old: 0 }).n++);
+    const gear = {}, st = {}, open = [];
+    reps = reps.filter(r => r.date >= first && r.date <= last && sec[r.sec]).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    reps.forEach(r => {
+      const x = day[r.date], s = sec[r.sec], d = r.d, t = st[r.code] = st[r.code] || { code: r.code, sec: r.sec, sub: 0, streak: 0, c0: {}, c1: {} };
+      x.sub++; s.sub++; t.sub++; if (r.ontime) s.ontime++;
+      x.fail += d.q1.rows.length; s.fail += d.q1.rows.length; s.blocks += d.q6.rows.length; x.relay += d.q8.rows.length;
+      const bu = NS.burst(d); x.burst += bu; s.burst += bu;
+      t.streak = NS.isNil(d) ? t.streak + 1 : 0;
+      Object.keys(d.q5.vals).forEach(c => { const v = d.q5.vals[c]; if (!/^\d+$/.test(v)) return; if (t.c0[c] === undefined) t.c0[c] = +v; t.c1[c] = +v; });
+      d.q1.rows.forEach(g => { if (!g.gear) return; const k = r.code + '|' + g.gear.toUpperCase().replace(/[^A-Z0-9]/g, ''); const y = gear[k] = gear[k] || { code: r.code, gear: g.gear, n: 0, min: 0, last: '' }; y.n++; y.min += NS.dur(g.from, g.to) || 0; y.last = r.date; });
+      r.flags.forEach(f => { const id = r.code + '|' + r.date + '|' + f.k; if (done[id]) return; const age = NS.dayDiff(r.date, today); s.open++; if (age > 3) s.old++; open.push({ id, code: r.code, sec: r.sec, date: r.date, sev: f.sev, q: f.q, t: f.t, age }); });
+    });
+    const rise = []; Object.keys(st).forEach(c => Object.keys(st[c].c1).forEach(k => { const n = st[c].c1[k] - st[c].c0[k]; if (n > 0) rise.push({ code: c, sec: st[c].sec, c: k, n }); }));
+    open.sort((a, b) => b.sev - a.sev || b.age - a.age);
+    return {
+      first, last, span, days: Object.keys(day).map(k => Object.assign({ d: k }, day[k])), secs: Object.keys(sec).map(k => sec[k]),
+      gears: Object.keys(gear).map(k => gear[k]).filter(g => g.n > 1).sort((a, b) => b.n - a.n || b.min - a.min).slice(0, 15),
+      rise: rise.sort((a, b) => b.n - a.n).slice(0, 12),
+      nil: Object.keys(st).map(k => st[k]).filter(s => s.streak >= Math.min(30, Math.max(7, span))).map(s => ({ code: s.code, sec: s.sec, n: s.streak })).sort((a, b) => b.n - a.n),
+      mism: NS.mismatches(reps).slice(-15).reverse(), openTotal: open.length, open: open.slice(0, 1500)
+    };
+  },
+  /* One entry point for every request. db is Google Sheets on the server and an in-memory list in the demo. */
+  handle(db, auth, action, p) {
+    p = p || {}; const cfg = db.config(), today = db.today(), user = db.user(auth || {});
+    if (!user) return { err: 'यह लिंक मान्य नहीं है। अपने TI से नया लिंक लें। / This link is not valid. Ask your TI for a new one.' };
+    if (user.err) return user;
+    const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => user.role === 'DTI' || user.role === 'VIEW' || user.secs.indexOf(s.sec) >= 0);
+    if (action === 'hello') return { role: user.role, name: user.name, code: user.code || '' };
+    const lastDay = NS.addDays(today, -1);
+    if (user.role === 'VIEW' && action !== 'board' && action !== 'photo') return { err: 'This login is for viewing only' };
+    if (action === 'load' || action === 'submit') {
+      const s = scope.filter(x => x.code === (user.role === 'SS' ? user.code : p.code))[0]; if (!s) return { err: 'Station not in your section' };
+      const oldest = [NS.addDays(today, -2), cfg.start].sort()[1]; /* the last 2 days can be filled, by SS or TI */
+      if (action === 'load') {
+        const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
+        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist: s.hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).slice(-3).reverse(), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
+      }
+      const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
+      const d = NS.clean(p.data, s.counters), bad = NS.validate(d, s.hist, date); if (bad.length) return { invalid: bad };
+      if (JSON.stringify(d).length > 30000) return { err: 'विवरण छोटा करें / Please shorten the details' };
+      const reg = NS.dailyRegister(s.code, date), photo = p.photo ? db.savePhoto(s.code, date, p.photo) : '';
+      const fl = NS.flags(d, s.hist, date, !!photo, reg), due = NS.addDays(date, 1), now = db.now();
+      const ontime = now.slice(0, 10) < due || (now.slice(0, 10) === due && now.slice(11, 16) <= cfg.cutoff);
+      db.saveReport({ at: now, date, code: s.code, name: s.name, sec: s.sec, by: d.name, role: user.role === 'SS' ? 'SS' : user.role + ' for SS', ontime, photo, flags: fl, d });
+      db.saveHist(s.code, s.hist.filter(h => h.d !== date).concat({ d: date, v: d.q5.vals }).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15));
+      return { ok: 1, at: now, ontime, flags: fl, photo: !!photo };
+    }
+    if (user.role === 'SS') return { err: 'Not allowed' };
+    const secs = {}; scope.forEach(s => secs[s.sec] = 1);
+    if (action === 'board') {
+      const days = [7, 30, 90].indexOf(+p.days) >= 0 ? +p.days : 30, date = NS.isDate(p.date) && p.date <= lastDay ? p.date : lastDay;
+      const reps = db.reports([NS.addDays(today, -days), date].sort()[0]).filter(r => secs[r.sec]), acts = db.actions();
+      return { view: user.role === 'VIEW', today, date, start: cfg.start, cutoff: cfg.cutoff, stations: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec })), day: reps.filter(r => r.date === date).map(r => ({ code: r.code, sec: r.sec, by: r.by, role: r.role, at: r.at, ontime: r.ontime, photo: r.photo, flags: r.flags, d: r.d })), agg: NS.aggregate(reps, scope, acts, cfg.start, today, days), closed: acts.filter(a => secs[a.sec]).slice(-20).reverse() };
+    }
+    if (action === 'close') {
+      const m = String(p.id || '').split('|'), remark = String(p.remark || '').replace(/\s+/g, ' ').trim().slice(0, 300), s = scope.filter(x => x.code === m[0])[0];
+      if (!s || !NS.isDate(m[1])) return { err: 'Point not found' }; if (remark.length < 5) return { err: 'Write what was checked or done' };
+      const r = db.reports(m[1]).filter(x => x.code === m[0] && x.date === m[1])[0], f = r && r.flags.filter(x => x.k === m[2])[0]; if (!f) return { err: 'Point not found' };
+      if (db.actions(s.code).some(a => a.id === p.id)) return { err: 'Already closed' };
+      db.saveAction({ at: db.now(), id: p.id, code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
+    }
+    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, url: db.link(s.code), mobile: s.mobile || '' })) };
+    if (action === 'photo') {
+      const r = db.reports(String(p.date)).filter(x => x.code === p.code && x.date === p.date && secs[x.sec])[0]; if (!r || !r.photo) return { err: 'No photo' };
+      return { img: db.photo(r.photo) };
+    }
+    return { err: 'Unknown request' };
+  }
+};
+
+</script>
+<script>
+{
+  const m = /k=([a-z0-9]{20,64})/.exec(location.hash), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
+  if (m) f.set(m[1]);
+  window.NS_BOOT = { k: m ? m[1] : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec' };
+}
+</script>
+<script>
+{
+  const $ = s => document.querySelector(s), app = $('#app'), DEMO = typeof DEMO_DB !== 'undefined', BOOT = window.NS_BOOT || {};
+  const esc = x => String(x === undefined || x === null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mem = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { return; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { return; } } };
+  let auth = { k: BOOT.k || '', p: '' };
+  const call = (action, p) => DEMO ? new Promise(ok => setTimeout(() => ok(DEMO_DB.call(auth, action, p)), 60)) : BOOT.api ? fetch(BOOT.api, { method: 'POST', credentials: 'omit', body: JSON.stringify({ auth, action, payload: p || {} }) }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }) : new Promise((ok, no) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(no).api(auth, action, p || {}));
+  let tt; const toast = t => { const o = $('.toast'); if (o) o.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 4500); };
+  const NET = 'इंटरनेट नहीं मिला। लिखा हुआ सुरक्षित है, दोबारा भेजें। / No connection. Your entry is kept, please try again.';
+  const wa = t => 'https:/' + '/wa.me/?text=' + encodeURIComponent(t);
+
+  /* ---------- Station form ---------- */
+  let F = null;
+  const draftKey = () => 'ns1:' + F.st.code + ':' + F.date;
+  const YN = (path, v, yes, no) => `<div class="yn"><button type="button" data-set="${path}" data-v="true" aria-pressed="${v === true}" class="${v === true ? 'on' : ''}">${yes || 'हाँ / Yes'}</button><button type="button" data-set="${path}" data-v="false" aria-pressed="${v === false}" class="${v === false ? 'on' : ''}">${no || 'नहीं / No'}</button></div>`;
+  const get = p => p.split('.').reduce((o, k) => o[k], F.d), put = (p, v) => { const a = p.split('.'), l = a.pop(); a.reduce((o, k) => o[k], F.d)[l] = v; };
+  const inp = (p, hi, en, o) => { o = o || {}; const id = 'f-' + p.replace(/\./g, '-'); return `<label class="${o.w ? 'w' : ''}" for="${id}">${hi} <small>${en}</small><input id="${id}" data-in="${p}" value="${esc(get(p))}" type="${o.t || 'text'}" ${o.n ? 'inputmode="numeric" maxlength="9"' : 'maxlength="' + (o.m || 300) + '"'} ${o.l ? 'list="' + o.l + '"' : ''} autocomplete="off"></label>`; };
+  const pick = (p, hi, en, opts) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span><div class="pick">${opts.map(o => `<button type="button" data-set="${p}" data-v="${esc(o[0])}" aria-pressed="${get(p) === o[0]}" class="${get(p) === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div></div>`;
+  const yn2 = (p, hi, en) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span>${YN(p, get(p))}</div>`;
+  const ROW = {
+    q1: i => pick(`q1.rows.${i}.type`, 'क्या खराब हुआ', 'Gear type', [['Signal', 'सिग्नल'], ['Track / axle counter', 'ट्रैक / एक्सल काउंटर'], ['Point', 'पॉइंट'], ['Block', 'ब्लॉक'], ['LC gate', 'गेट'], ['Other', 'अन्य']]) + inp(`q1.rows.${i}.gear`, 'गियर नंबर', 'e.g. Signal 136', { w: 1 }) + inp(`q1.rows.${i}.from`, 'कब से', 'From', { t: 'time' }) + inp(`q1.rows.${i}.to`, 'कब तक', 'To (blank if still on)', { t: 'time' }) + inp(`q1.rows.${i}.trains`, 'कौन सी गाड़ी रुकी, कितने मिनट', 'Trains detained', { w: 1 }) + inp(`q1.rows.${i}.remarks`, 'S&T की टिप्पणी', 'S&T remarks', { w: 1 }) + yn2(`q1.rows.${i}.auth`, 'क्या अथॉरिटी दी गई?', 'Authority issued?') + (get(`q1.rows.${i}.auth`) ? inp(`q1.rows.${i}.authNo`, 'फॉर्म और नंबर', 'Form and number', { w: 1 }) + yn2(`q1.rows.${i}.authOk`, 'क्या सही भरी और दी गई?', 'Correctly prepared and handed over?') : ''),
+    q2: i => pick(`q2.rows.${i}.reg`, 'रजिस्टर', 'Register', [['TSR', 'TSR'], ['Charge Diary', 'चार्ज डायरी'], ['PN Book', 'PN बुक'], ['Gate Log', 'गेट लॉग'], ['Authority', 'अथॉरिटी'], ['Other', 'अन्य']]) + inp(`q2.rows.${i}.page`, 'पेज नं.', 'Page', {}) + inp(`q2.rows.${i}.sm`, 'SM का नाम', 'SM name', {}) + pick(`q2.rows.${i}.shift`, 'शिफ्ट', 'Shift', [['Morning', 'सुबह'], ['Evening', 'शाम'], ['Night', 'रात']]) + inp(`q2.rows.${i}.detail`, 'क्या मिला', 'What was found', { w: 1 }),
+    q6: i => pick(`q6.rows.${i}.type`, 'ब्लॉक', 'Block type', [['Traffic', 'ट्रैफिक'], ['Power', 'पावर'], ['Both', 'दोनों']]) + inp(`q6.rows.${i}.loc`, 'जगह / लाइन', 'Place and line', { w: 1 }) + inp(`q6.rows.${i}.adj`, 'दूसरा स्टेशन', 'Other station code, if between stations', { w: 1, l: 'near' }) + inp(`q6.rows.${i}.from`, 'कब से', 'From', { t: 'time' }) + inp(`q6.rows.${i}.to`, 'कब तक', 'To', { t: 'time' }) + inp(`q6.rows.${i}.reason`, 'काम / कारण', 'Reason', { w: 1 }) + inp(`q6.rows.${i}.burst`, 'कितने मिनट बर्स्ट', 'Burst minutes, if any', { n: 1, w: 1 }) + yn2(`q6.rows.${i}.machine`, 'मशीन / टावर वैगन चली?', 'Machine or tower wagon moved?') + (get(`q6.rows.${i}.machine`) ? pick(`q6.rows.${i}.how`, 'कैसे चली', 'How', [['Signalled', 'सिग्नल पर'], ['Authority', 'अथॉरिटी पर']]) + (get(`q6.rows.${i}.how`) === 'Authority' ? inp(`q6.rows.${i}.authNo`, 'फॉर्म और नंबर', 'Form and number', { w: 1 }) + yn2(`q6.rows.${i}.authOk`, 'अथॉरिटी सही थी?', 'Authority correct?') : '') : ''),
+    q8: i => inp(`q8.rows.${i}.from`, 'कब से', 'From', { t: 'time' }) + inp(`q8.rows.${i}.to`, 'कब तक', 'To', { t: 'time' }) + inp(`q8.rows.${i}.purpose`, 'कारण', 'Reason', { w: 1 }) + inp(`q8.rows.${i}.by`, 'किसने खोला', 'Opened by', { w: 1 }) + yn2(`q8.rows.${i}.doc`, 'TSR और रिले रूम रजिस्टर में एंट्री है?', 'Entered in TSR and relay room register?')
+  };
+  const newRow = q => { const n = {}; NS.ROWS[q].s.forEach(k => n[k] = ''); NS.ROWS[q].b.forEach(k => n[k] = null); return n; };
+  const listQ = q => YN(q + '.y', F.d[q].y) + (F.d[q].y ? F.d[q].rows.map((r, i) => `<div class="row">${ROW[q](i)}${F.d[q].rows.length > 1 ? `<button type="button" class="w" data-del="${q}.${i}">यह हटाएं / Remove this</button>` : ''}</div>`).join('') + (F.d[q].rows.length < 20 ? `<p style="margin-top:12px"><button type="button" data-add="${q}">+ एक और / Add another</button></p>` : '') : '');
+  const cntNote = c => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.prev === null ? '<small>पहली बार / first time</small>' : x.delta === null ? `<small>पिछला ${x.prev}</small>` : x.state === 'less' ? '<span class="warn">पिछले से कम!</span>' : `<span class="${x.state === 'jump' ? 'warn' : 'dim'}">+${x.delta}</span>`; };
+  const odd = () => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date); return Object.keys(x).some(c => x[c].state !== 'ok'); };
+  const Q = [
+    ['SI-26 में कोई फेलियर?', 'Any failure recorded in SI-26?', () => listQ('q1')],
+    ['कहीं कटिंग / ओवरराइटिंग मिली?', 'Any cutting, overwriting or whitener found?', () => listQ('q2')],
+    ['PN बुक सभी SM ने सही भरी?', 'Private Number Book filled properly by all SMs?', () => YN('q3.ok', F.d.q3.ok) + (F.d.q3.ok === false ? `<div class="row">${inp('q3.detail', 'क्या कमी मिली', 'What was wrong, page and SM', { w: 1 })}</div>` : '')],
+    ['कितने शंटिंग ऑर्डर बने?', 'Shunting orders prepared (write 0 if none)', () => `<div class="row">${inp('q4.n', 'संख्या', 'Number', { n: 1, w: 1 })}</div><div id="shunt">${shunt()}</div>`],
+    ['काउंटर रीडिंग, रात 24:00 बजे', 'Counter readings at 24:00 (tap NA if the counter is not working)', () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="9" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><button type="button" data-na="${esc(c)}" aria-label="${esc(c)} not working">NA</button><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
+    ['कोई ट्रैफिक या पावर ब्लॉक?', 'Any traffic or power block?', () => listQ('q6')],
+    ['कोई असामान्य घटना?', 'Any abnormality or unusual occurrence?', () => YN('q7.y', F.d.q7.y) + (F.d.q7.y ? `<div class="row">${inp('q7.detail', 'क्या हुआ', 'What happened, with time', { w: 1, m: 600 })}</div>` : '')],
+    ['रिले रूम खुला?', 'Was the relay room opened?', () => listQ('q8')],
+    ['किसी का PME / रिफ्रेशर / सेफ्टी कैंप बाकी?', 'Any staff due for PME, refresher or safety camp?', () => YN('q9.y', F.d.q9.y) + (F.d.q9.y ? `<div class="row">${inp('q9.pme', 'PME', 'number', { n: 1 })}${inp('q9.ref', 'रिफ्रेशर', 'number', { n: 1 })}${inp('q9.camp', 'सेफ्टी कैंप', 'number', { n: 1 })}${inp('q9.detail', 'नाम', 'Names', { w: 1 })}</div>` : '')]
+  ];
+  const shunt = () => +F.d.q4.n > 0 ? `<div class="row">${yn2('q4.ok', 'सभी सही भरे गए?', 'All filled properly?')}${F.d.q4.ok === false ? inp('q4.detail', 'क्या कमी मिली', 'What was wrong', { w: 1 }) : ''}</div>` : '';
+  const why = () => odd() ? `<div class="row">${inp('q5.why', 'अंतर का कारण', 'Reason for the unusual reading', { w: 1 })}</div>` : '';
+  const errs = q => F.errs.filter(e => e[0] === q).map(e => `<p class="err">${e[1]} <small>${e[2]}</small></p>`).join('');
+  function form() {
+    const reg = NS.dailyRegister(F.st.code, F.date), day = F.dates.find(x => x.d === F.date);
+    app.className = 'f';
+    app.innerHTML = `<header class="band"><div class="wrap slim">${F.back ? '<button type="button" data-back style="margin-bottom:12px">Back to dashboard</button>' : ''}<h1>${esc(F.st.code)} नव संरक्षा</h1><p class="dim">दिनांक ${NS.dmy(F.date)} (00:00 से 24:00) की रिपोर्ट। ${F.date === F.dates[0].d ? 'सुबह ' + esc(F.cutoff) + ' तक भेजें।' : 'यह तारीख आज रात 12 बजे बंद हो जाएगी।'}</p><div class="days">${F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}">${NS.dmy(x.d).slice(0, 5)} ${x.sent ? 'भेजा' : 'बाकी'}</button>`).join('')}</div></div></header>
+    <main class="wrap slim">${day.sent ? '<p class="note">इस दिन की रिपोर्ट मिल चुकी है। सुधार हो तभी दोबारा भेजें। <small>Already received. Send again only to correct it.</small></p>' : ''}
+    ${F.remarks.length ? `<div class="note"><b>TI की टिप्पणी</b> <small>Replies to your reports</small>${F.remarks.map(r => `<p style="margin-top:6px">${NS.dmy(r.date)}: ${esc(r.t)}<br><b>${esc(r.remark)}</b></p>`).join('')}</div>` : ''}
+    <section class="q" id="q0">${inp('name', 'आपका नाम', 'Your name', { m: 60 })}${errs(0)}</section>
+    ${Q.map((q, i) => `<section class="q" id="q${i + 1}"><h2>${i + 1}. ${q[0]}<small>${q[1]}</small></h2>${q[2]()}${errs(i + 1)}</section>`).join('')}
+    <section class="q" id="q10"><h2>10. आज की फोटो: ${esc(reg)}<small>Photo of the page for ${NS.dmy(F.date)}. The register changes daily.</small></h2><p style="margin-top:12px"><label class="btn ${F.photo ? '' : 'pri'}" for="photo">${F.photo ? 'फोटो बदलें / Change photo' : 'फोटो लें / Take photo'}</label><input id="photo" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0;border:0"></p>${F.photo ? `<img src="${F.photo}" alt="Selected register page" style="max-width:160px;margin-top:12px;border-radius:8px">` : `<div class="row">${inp('photoWhy', 'फोटो नहीं है तो कारण', 'Reason if no photo', { w: 1 })}</div>`}${errs(10)}</section>
+    <datalist id="near">${F.near.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="send"><button type="button" class="pri" data-send ${F.busy ? 'disabled' : ''}>${F.busy ? 'भेजा जा रहा है…' : 'रिपोर्ट भेजें / Send report'}</button></div></main>`;
+  }
+  const redraw = () => { const y = scrollY; form(); scrollTo(0, y); };
+  const save = () => mem.set(draftKey(), JSON.stringify(F.d));
+  function openDay(date) {
+    F.date = date; F.errs = []; F.photo = ''; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
+    try { const o = JSON.parse(mem.get(draftKey()) || 'null'); if (o) F.d = NS.clean(o, F.st.counters); } catch (e) { F.d = NS.blank(F.st.counters); }
+    form(); scrollTo(0, 0);
+  }
+  async function openForm(code, back, date) {
+    let r; try { r = await call('load', { code }); } catch (e) { return fail(NET); }
+    if (r.err) return fail(r.err); if (!r.dates.length) return fail('रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
+    F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; openDay((r.dates.find(x => x.d === date) || r.dates[0]).d);
+  }
+  async function send() {
+    F.errs = NS.validate(NS.clean(F.d, F.st.counters), F.st.hist, F.date);
+    if (!F.photo && !F.d.photoWhy.trim()) F.errs.push([10, 'फोटो लें या कारण लिखें', 'Take the photo or write the reason']);
+    if (F.errs.length) { form(); $('#q' + F.errs[0][0]).scrollIntoView(); toast(F.errs.length + ' जगह जानकारी बाकी है / Please complete the marked places'); return; }
+    F.busy = true; redraw(); let r;
+    try { r = await call('submit', { code: F.st.code, date: F.date, data: F.d, photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
+    F.busy = false; if (r.invalid) { F.errs = r.invalid; form(); $('#q' + F.errs[0][0]).scrollIntoView(); return; }
+    if (r.err) { redraw(); return toast(r.err); }
+    if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
+    app.innerHTML = `<main class="wrap slim done"><h1>रिपोर्ट मिल गई। धन्यवाद!</h1><p style="margin-top:8px">${esc(F.st.code)}, ${NS.dmy(F.date)}. ${r.ontime ? 'समय पर / On time' : 'देर से / Late'}, ${esc(r.at.slice(11))} बजे.</p>${F.photo && !r.photo ? '<p class="warn">फोटो सेव नहीं हुई, बाकी रिपोर्ट मिल गई। / Photo was not saved, the report was.</p>' : ''}${r.flags.length ? `<div class="note"><b>TI ये बातें देखेंगे</b> <small>Points your TI will check</small>${r.flags.map(f => `<p style="margin-top:6px">${esc(f.t)}</p>`).join('')}</div>` : ''}<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">${left.length ? `<button type="button" class="pri" data-day="${left[0].d}">${NS.dmy(left[0].d)} की रिपोर्ट भरें</button>` : ''}${F.back ? '<button type="button" data-back>Back to dashboard</button>' : ''}</p></main>`; scrollTo(0, 0);
+  }
+  function shrink(file) {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let q = .65, d; do { d = c.toDataURL('image/jpeg', q); q -= .12; } while (d.length > 1400000 && q > .2); F.photo = d; F.errs = F.errs.filter(e => e[0] !== 10); URL.revokeObjectURL(u); redraw(); };
+    im.onerror = () => toast('यह फोटो नहीं खुली, दूसरी लें / Could not read this photo'); im.src = u;
+  }
+
+  /* ---------- TI and DTI dashboard ---------- */
+  let B = null;
+  const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  async function board(keep) {
+    F = null; if (!keep) { B = { tab: 'today', days: 30, date: '', sec: '' }; app.innerHTML = '<p class="wrap" style="padding:40px 16px">Loading…</p>'; }
+    let r; try { r = await call('board', { days: B.days, date: B.date }); } catch (e) { return toast(NET); }
+    if (r.err) return r.pin ? pin(r.err) : fail(r.err); B.r = r; B.date = r.date; drawB();
+  }
+  const secs = () => [...new Set(B.r.stations.map(s => s.sec))], inS = x => !B.sec || x.sec === B.sec;
+  const point = f => `<div class="pt"><b>${esc(f.code)}<br><small>${NS.dmy(f.date).slice(0, 5)}</small></b><div>${esc(f.t)}<br><small class="s${f.sev}">${['', 'Verify', 'Check', 'Act today'][f.sev]}${f.age > 3 ? ', open ' + f.age + ' days' : ''}</small></div>${B.closing === f.id ? `<form data-close="${esc(f.id)}"><input id="rem" aria-label="Action taken" placeholder="What was checked or done" maxlength="300"><button class="pri">Save and close</button></form>` : B.r.view ? '' : `<button type="button" data-open="${esc(f.id)}">Close</button>`}</div>`;
+  const bars = (rows, f) => rows.map(f).join('');
+  const TAB = {
+    today() {
+      const r = B.r, st = r.stations.filter(inS), day = r.day.filter(inS), got = {}; day.forEach(x => got[x.code] = x); const miss = st.filter(s => !got[s.code]), late = day.filter(x => !x.ontime).length;
+      const all = B.r.agg.open.filter(inS), op = all.filter(x => x.date === r.date), sum = q => day.reduce((a, x) => a + x.d[q].rows.length, 0), bu = day.reduce((a, x) => a + NS.burst(x.d), 0);
+      const msg = 'नव संरक्षा ' + NS.dmy(r.date) + '\nइन स्टेशनों की रिपोर्ट बाकी है, कृपया अभी भेजें:\n' + miss.map(s => s.code).join(', ');
+      const pd = NS.addDays(r.today, -2), px = r.agg.days.find(x => x.d === pd), due = px && r.date > pd ? r.stations.length - px.sub : 0;
+      return `${due ? `<p class="note"><span class="warn">${due} stations have not reported for ${NS.dmy(pd)}. It closes at midnight tonight.</span> <button type="button" data-goto="${pd}">Show them</button></p>` : ''}<div class="kp"><p><b>${day.length}/${st.length}</b>stations reported, ${late} late</p><p><b>${sum('q1')}</b>failures in SI-26</p><p><b>${sum('q6')}</b>blocks, burst ${bu} min in all</p><p><b>${r.agg.secs.filter(inS).reduce((a, s) => a + s.open, 0)}</b>points open, ${op.length} from this day</p></div>
+      <div class="two"><section><h2>Reporting by section</h2><p class="dim">Green on time, amber late, red not received</p>${bars(secs().filter(s => !B.sec || s === B.sec), s => { const n = r.stations.filter(x => x.sec === s).length, g = r.day.filter(x => x.sec === s), l = g.filter(x => !x.ontime).length; return `<div class="bar"><b>${esc(s)}</b><div><i style="width:${100 * (g.length - l) / n}%;background:var(--ok)"></i><i style="width:${100 * l / n}%;background:var(--late)"></i><i style="width:${100 * (n - g.length) / n}%;background:var(--bad)"></i></div><span class="r">${g.length} of ${n}</span></div>`; })}</section>
+      <section><h2>${miss.length ? miss.length + ' stations still to report' : 'Every station has reported'}</h2><p class="dim">${miss.length && !r.view && r.date >= NS.addDays(r.today, -2) ? 'Tap a station to fill its report on the SS’s behalf' : ''}</p><div class="chips">${miss.map(s => r.view || r.date < NS.addDays(r.today, -2) ? `<b style="padding:4px 8px">${esc(s.code)}</b>` : `<button type="button" data-fill="${esc(s.code)}">${esc(s.code)}</button>`).join('')}</div>${miss.length && r.date >= NS.addDays(r.today, -2) ? `<p style="margin-top:14px"><a class="btn pri" target="_blank" rel="noopener" href="${esc(wa(msg))}">Send WhatsApp reminder</a></p>` : ''}</section>
+      <section class="full"><h2>Points from ${NS.dmy(r.date)}</h2><p class="dim">Raised by the system from the reports. ${r.view ? 'The TI closes each one with what was done.' : 'Close each one with what was done; the station sees your remark.'}</p>${op.slice(0, B.more ? 500 : 12).map(point).join('') || '<p>No open points.</p>'}${op.length > 12 && !B.more ? `<p style="margin-top:12px"><button type="button" data-more>Show all ${op.length}</button></p>` : ''}</section></div>`;
+    },
+    follow() {
+      const a = B.r.agg, op = a.open.filter(inS), old = op.filter(x => x.age > 3);
+      return `<div class="two"><section class="full"><h2>${a.secs.filter(inS).reduce((x, s) => x + s.old, 0)} points open for more than 3 days</h2><p class="dim">Oldest and most serious first</p>${old.slice(0, 60).map(point).join('') || '<p>Nothing overdue.</p>'}</section><section class="full"><h2>Recently closed</h2><div class="scroll"><table><tr><th>Station</th><th>Point</th><th>Action</th><th>By</th></tr>${B.r.closed.filter(inS).map(c => `<tr><td>${esc(c.code)} ${NS.dmy(c.date).slice(0, 5)}</td><td>${esc(c.t)}</td><td>${esc(c.remark)}</td><td>${esc(c.by)}</td></tr>`).join('')}</table></div></section></div>`;
+    },
+    trends() {
+      const a = B.r.agg, S = a.secs.filter(inS), mx = Math.max(1, ...a.days.map(d => d.fail)), t = k => S.reduce((x, s) => x + s[k], 0), exp = S.reduce((x, s) => x + s.n * a.span, 0), mb = Math.max(1, ...S.map(s => s.burst)), g = a.gears.filter(x => inS({ sec: (B.r.stations.find(s => s.code === x.code) || {}).sec }));
+      return `<div class="kp"><p><b>${pct(t('sub'), exp)}%</b>reports received, ${pct(t('ontime'), exp)}% on time</p><p><b>${t('fail')}</b>failures</p><p><b>${t('burst')}</b>block burst minutes</p><p><b>${t('old')}</b>points open over 3 days</p></div>
+      <div class="two"><section class="full"><h2>Failures each day${B.sec ? ', all your sections' : ''}</h2><p class="dim">${NS.dmy(a.first)} to ${NS.dmy(a.last)}, highest ${mx} in a day</p><div class="cols" role="img" aria-label="Failures each day">${a.days.map(d => `<i style="height:${100 * d.fail / mx}%" title="${NS.dmy(d.d)}: ${d.fail}"></i>`).join('')}</div><p class="ax dim"><span>${NS.dmy(a.first).slice(0, 5)}</span><span>${NS.dmy(a.last).slice(0, 5)}</span></p></section>
+      <section><h2>Same gear failing again</h2><p class="dim">Take these up with S&amp;T</p><table><tr><th>Station</th><th>Gear</th><th class="r">Times</th><th class="r">Minutes</th></tr>${g.slice(0, 10).map(x => `<tr><td>${esc(x.code)}</td><td>${esc(x.gear)}</td><td class="r">${x.n}</td><td class="r">${x.min}</td></tr>`).join('')}</table></section>
+      <section><h2>Received and on time</h2><p class="dim">Share of expected reports, on time in green</p>${bars([...S].sort((x, y) => x.sub / x.n - y.sub / y.n), s => { const e = s.n * a.span; return `<div class="bar"><b>${esc(s.sec)}</b><div><i style="width:${pct(s.ontime, e)}%;background:var(--ok)"></i><i style="width:${pct(s.sub - s.ontime, e)}%;background:var(--late)"></i></div><span class="r">${pct(s.sub, e)}%</span></div>`; })}</section>
+      <section><h2>Block burst minutes</h2><p class="dim">By section</p>${bars([...S].sort((x, y) => y.burst - x.burst), s => `<div class="bar"><b>${esc(s.sec)}</b><div><i style="width:${100 * s.burst / mb}%;background:var(--main)"></i></div><span class="r">${s.burst}</span></div>`)}</section>
+      <section><h2>Counters used most</h2><p class="dim">Rise over the period; ask why</p><table><tr><th>Station</th><th>Counter</th><th class="r">Rise</th></tr>${a.rise.filter(inS).slice(0, 10).map(x => `<tr><td>${esc(x.code)}</td><td>${esc(x.c)}</td><td class="r">${x.n}</td></tr>`).join('')}</table></section>
+      <section><h2>Always NIL</h2><p class="dim">Nothing reported for ${Math.min(30, Math.max(7, a.span))} or more reports in a row. Pick these for surprise checks.</p><div class="chips">${a.nil.filter(inS).map(s => `<button type="button" data-st="${esc(s.code)}">${esc(s.code)}, ${s.n}</button>`).join('') || 'None'}</div></section>
+      <section><h2>Neighbours do not match</h2><p class="dim">Same block, different times. Compare both TSRs.</p>${a.mism.map(m => `<p style="padding:6px 0">${NS.dmy(m.date).slice(0, 5)}: <b>${esc(m.a)}</b> shows ${esc(m.t)}, <b>${esc(m.b)}</b> shows ${esc(m.other)}</p>`).join('') || '<p>None</p>'}</section></div>`;
+    },
+    report() {
+      const r = B.r, got = {}; r.day.forEach(x => got[x.code] = x); const li = a => a.map(esc).join('<br>') || 'NIL', y = (v, a, b) => v === null ? 'Not given' : v ? a : b;
+      return `<div class="two"><section class="full"><div class="top noprint" style="margin-bottom:12px"><p class="dim">Replaces the compiled PDF</p><button type="button" data-print>Print or save PDF</button></div><h2>Nav Sanraksha, Delhi Division${B.sec ? ', ' + esc(B.sec) + ' section' : ''}, ${NS.dmy(r.date)}</h2><div class="scroll" style="margin-top:12px"><table style="min-width:1080px"><tr><th>Station</th><th>Failures</th><th>Cutting</th><th>PN book</th><th>Shunting</th><th>Counters</th><th>Blocks</th><th>Abnormality</th><th>Relay room</th><th>Staff due</th></tr>${r.stations.filter(inS).map(s => { const x = got[s.code]; if (!x) return `<tr><td><b>${esc(s.code)}</b></td><td colspan="9" class="err" style="margin:0">Not received</td></tr>`; const d = x.d; return `<tr><td><button type="button" data-st="${esc(s.code)}" class="noprint" style="padding:2px 8px">${esc(s.code)}</button></td><td>${li(d.q1.rows.map(q => (q.gear || 'Gear not named') + ' ' + q.from + '-' + (q.to || 'continuing')))}</td><td>${li(d.q2.rows.map(q => q.reg + ' p.' + q.page))}</td><td>${y(d.q3.ok, 'Proper', 'Not proper')}</td><td>${esc(d.q4.n === '' ? 'Not given' : d.q4.n)}</td><td>${Object.keys(d.q5.vals).map(c => esc(c) + ' ' + esc(d.q5.vals[c] || 'not given')).join('<br>')}</td><td>${li(d.q6.rows.map(q => (q.loc || 'Place not given') + ' ' + q.from + '-' + q.to + (q.reason ? ', ' + q.reason : '') + (q.burst ? ', burst ' + q.burst : '')))}</td><td>${d.q7.y ? esc(d.q7.detail) : 'NIL'}</td><td>${li(d.q8.rows.map(q => q.from + '-' + q.to + ' ' + (q.purpose || 'reason not given')))}</td><td>${d.q9.y ? NS.staffDue(d) : 'NIL'}</td></tr>`; }).join('')}</table></div></section></div>`;
+    },
+    links() { return `<div class="two"><section class="full"><h2>Station links</h2><p class="dim">Each station has its own link. Send it only to that station’s SS, who saves it on the phone’s home screen.</p><div class="scroll"><table>${(B.links || []).filter(inS).map(l => `<tr><td><b>${esc(l.code)}</b> <small>${esc(l.sec)}</small></td><td class="r"><a class="btn" target="_blank" rel="noopener" href="${esc('https:/' + '/wa.me/' + (/^\d{10}$/.test(l.mobile) ? '91' + l.mobile : '') + '?text=' + encodeURIComponent('नव संरक्षा Online - ' + l.code + '\nरोज़ सुबह ' + B.r.cutoff + ' बजे से पहले भरें। यह लिंक आगे न भेजें:\n' + l.url))}">Send on WhatsApp</a></td></tr>`).join('') || '<tr><td>Loading…</td></tr>'}</table></div></section></div>`; }
+  };
+  function drawB() {
+    const r = B.r, S = secs(), ctl = B.tab === 'trends' ? `<select id="days" aria-label="Period">${[7, 30, 90].map(n => `<option value="${n}" ${n === B.days ? 'selected' : ''}>Last ${n} days</option>`).join('')}</select>` : B.tab === 'links' || B.tab === 'follow' ? '' : `<input id="date" type="date" aria-label="Data date" value="${r.date}" min="${r.start}" max="${NS.addDays(r.today, -1)}">`;
+    app.className = 'b';
+    app.innerHTML = `<header class="band"><div class="wrap"><div class="top"><div><h1>Nav Sanraksha</h1><p class="dim">${S.length > 1 ? 'Delhi Division' : esc(S[0]) + ' section'}, data of ${NS.dmy(r.date)}</p></div><div class="ctl noprint">${S.length > 1 ? `<select id="sec" aria-label="Section"><option value="">All sections</option>${S.map(s => `<option ${s === B.sec ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}${ctl}</div></div><nav class="tabs scroll noprint">${[['today', 'Today'], ['follow', 'Overdue'], ['trends', 'Trends'], ['report', 'Compiled report'], ['links', 'Station links']].filter(t => t[0] !== 'links' || !r.view).map(t => `<button type="button" data-tab="${t[0]}" class="${t[0] === B.tab ? 'on' : ''}">${t[1]}</button>`).join('')}</nav></div></header><main class="wrap">${r.date < r.start && B.tab !== 'links' ? `<p style="padding:40px 0;font-size:21px">First reports are due on ${NS.dmy(NS.addDays(r.start, 1))} by ${esc(r.cutoff)}, for ${NS.dmy(r.start)}.</p>` : TAB[B.tab]()}</main><dialog></dialog>`;
+  }
+  function station(code) {
+    const x = B.r.day.find(s => s.code === code), dl = $('dialog'), op = B.r.agg.open.filter(f => f.code === code);
+    dl.innerHTML = `<h2>${esc(code)}, ${NS.dmy(B.r.date)}</h2>${x ? `<p class="dim">Filled by ${esc(x.by)} (${esc(x.role)}) at ${esc(x.at.slice(11))} on ${NS.dmy(x.at.slice(0, 10))}${x.ontime ? '' : ', late'}</p>` : '<p class="err">Report not received for this day</p>'}<h3 style="margin-top:14px">Open points</h3>${op.map(f => `<p style="padding:4px 0">${NS.dmy(f.date).slice(0, 5)}: ${esc(f.t)}</p>`).join('') || '<p>None</p>'}<div id="ph"></div><p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${x && x.photo ? `<button type="button" data-photo="${esc(code)}">See register photo</button>` : ''}<button type="button" data-x>Close</button></p>`; dl.showModal();
+  }
+  const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
+  const pin = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>Nav Sanraksha</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px"><button class="pri">Open</button></form></main>`; };
+  async function start() {
+    let r; try { r = await call('hello'); } catch (e) { return fail(NET); }
+    if (r.err) return r.pin ? pin(r.err) : fail(r.err); return r.role === 'SS' ? openForm(r.code) : board();
+  }
+
+  app.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset;
+    if (F) {
+      if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : d.v; put(d.set, v); const m = /^(q[1268])\.y$/.exec(d.set); if (m && v === true && !F.d[m[1]].rows.length) F.d[m[1]].rows.push(newRow(m[1])); const q = +/\d+/.exec(d.set)[0]; F.errs = F.errs.filter(x => x[0] !== q); save(); redraw(); const n = document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`); if (n) n.focus({ preventScroll: true }); }
+      if (d.na) { F.d.q5.vals[d.na] = F.d.q5.vals[d.na] === 'NA' ? '' : 'NA'; F.errs = F.errs.filter(x => x[0] !== 5); save(); redraw(); }
+      if (d.add) { F.d[d.add].rows.push(newRow(d.add)); save(); redraw(); }
+      if (d.del) { const a = d.del.split('.'); F.d[a[0]].rows.splice(+a[1], 1); save(); redraw(); }
+      if (d.day) openDay(d.day); if ('send' in d) send(); if ('back' in d) board();
+      return;
+    }
+    if ('retry' in d) start(); if (!B) return;
+    if (d.tab) { B.tab = d.tab; B.closing = ''; drawB(); if (d.tab === 'links' && !B.links) { const r = await call('links'); B.links = r.links; if (B.tab === 'links') drawB(); } }
+    if (d.fill) openForm(d.fill, true, B.r.date); if (d.goto) { B.date = d.goto; B.more = 0; board(true); } if ('more' in d) { B.more = 1; drawB(); }
+    if (d.open) { B.closing = d.open; const y = scrollY; drawB(); scrollTo(0, y); $('#rem').focus({ preventScroll: true }); }
+    if (d.st) station(d.st); if ('x' in d) $('dialog').close(); if ('print' in d) DEMO ? toast('Printing works in the live version, not in this demo') : print();
+    if (d.photo) { $('#ph').textContent = 'Loading…'; const r = await call('photo', { code: d.photo, date: B.r.date }); $('#ph').innerHTML = r.img ? `<img alt="Register page" src="${esc(r.img)}">` : esc(r.err); }
+  });
+  app.addEventListener('input', e => {
+    const d = e.target.dataset; if (!F) return;
+    if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; } $('#shunt').innerHTML = shunt(); } save(); }
+    if (d.cnt) { F.d.q5.vals[d.cnt] = e.target.value; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); }
+  });
+  app.addEventListener('change', e => { const t = e.target; if (t.id === 'photo' && t.files[0]) shrink(t.files[0]); if (t.id === 'sec') { B.sec = t.value; B.more = 0; drawB(); } if (t.id === 'days') { B.days = +t.value; board(true); } if (t.id === 'date' && t.value) { B.date = t.value; B.more = 0; board(true); } });
+  app.addEventListener('submit', async e => {
+    e.preventDefault(); const d = e.target.dataset;
+    if ('pin' in d) { auth.p = $('#pin').value.trim(); start(); }
+    if (d.close) { const r = await call('close', { id: d.close, remark: $('#rem').value }).catch(() => ({ err: NET })); if (r.err) return toast(r.err); B.closing = ''; toast('Closed. The station will see your remark.'); const y = scrollY; await board(true); scrollTo(0, y); }
+  });
+  window.nsOpen = a => { auth = a; start(); };
+  if (BOOT.api) addEventListener('hashchange', () => location.reload());
+  if (!DEMO) start();
+}
+
+</script>
+</body>
+</html>
