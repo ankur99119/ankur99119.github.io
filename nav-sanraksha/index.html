@@ -29,6 +29,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media print{.noprint{display:none!important}body{background:#fff;color:#000}table{font-size:10px}.band{background:none;color:#000}}
 .bd .pn td:first-child,.bd .pn th:first-child{text-align:left}.pn td small{display:block;font-size:12px}.bd .pn .lnk{justify-content:flex-start;text-align:left}.pn tr.on{background:var(--sf2)}.pn .rm{display:inline-block;font-size:12px;padding:4px 0;color:var(--s1);text-decoration:underline}.bd .pn th:first-child{width:38%}
 .lockd h2{color:var(--good,#16805a)}.lockd p{margin-top:10px}
+.ins td small{display:block;font-size:12px}.ins .bad{color:var(--critt,var(--crit))}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ const NS = {
   abn(q) { return [q.type, q.time && 'at ' + q.time, q.train && 'train ' + q.train].filter(Boolean).join(', ') + (q.type && q.detail ? ': ' : '') + q.detail; },
   blank(counters) {
     const v = {}; counters.forEach(c => v[c] = '');
-    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, sm: '', detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] } };
+    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, sm: '', detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] }, insp: { ti: '', off: '' } };
   },
   ROWS: {
     q1: { s: ['gear', 'type', 'from', 'to', 'tn', 'tm', 'trains', 'remarks', 'authNo', 'authSm'], b: ['fixed', 'auth', 'authOk'] },
@@ -145,6 +146,7 @@ const NS = {
     o.q9 = { y: b(g('q9').y), pme: num(g('q9').pme), ref: num(g('q9').ref), camp: num(g('q9').camp), detail: s(g('q9').detail), pmeL: [], refL: [], campL: [] };
     if (o.q9.y) ['pme', 'ref', 'camp'].forEach(k => { const l = g('q9')[k + 'L']; o.q9[k + 'L'] = Array.isArray(l) ? l.map(x => s(x, 60)).filter(Boolean).slice(0, 60) : []; });
     if (['pme', 'ref', 'camp'].some(k => Array.isArray(g('q9')[k + 'L']) && !o.q9.detail)) ['pme', 'ref', 'camp'].forEach(k => { o.q9[k] = o.q9[k + 'L'].length ? String(o.q9[k + 'L'].length) : ''; });
+    ['ti', 'off'].forEach(k => { const v = s(g('insp')[k], 10); o.insp[k] = NS.isDate(v) ? v : ''; });
     return o;
   },
   prevCounters(hist, date) { return (hist || []).filter(h => h.d < date).sort((a, b) => a.d < b.d ? 1 : -1); },
@@ -184,7 +186,7 @@ const NS = {
   /* Rise of one counter from its base up to a reading. */
   sinceBase(l, date, v) { const p = (l || []).filter(x => x[0] <= date).pop(); return p ? Math.max(0, p[2] + v - p[1]) : null; },
   /* What stops a report from being sent. Each item: [question number, Hindi, English]. */
-  validate(d, hist, date) {
+  validate(d, hist, date, today) {
     const e = [], add = (q, hi, en) => e.push([q, hi, en]);
     const rowsNeeded = (q, n) => { if (d['q' + q].y === null) add(q, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d['q' + q].y && !d['q' + q].rows.length) add(q, 'विवरण भरें', 'Add the details'); };
     if (d.name.length < 3) add(0, 'अपना नाम लिखें', 'Write your name');
@@ -217,7 +219,13 @@ const NS = {
     if (d.q1.rows.some(r => r.auth && r.authOk === false && !r.authSm)) add(1, 'अथॉरिटी बनाने वाले का नाम लिखें', 'Write who prepared the authority');
     if (d.q6.rows.some(r => r.how === 'Authority' && r.authOk === false && !r.authSm)) add(6, 'अथॉरिटी बनाने वाले का नाम लिखें', 'Write who prepared the authority');
     if (d.q8.rows.some(r => r.doc === false && !r.sm)) add(8, 'ड्यूटी वाले SM का नाम लिखें', 'Write the name of the SM on duty');
+    if (['ti', 'off'].some(k => d.insp[k] && ((today && d.insp[k] > today) || d.insp[k] < '2015-01-01'))) add(10, 'निरीक्षण की तारीख सही लिखें, आज के बाद की नहीं', 'Correct the inspection date. It cannot be after today');
     return e;
+  },
+  /* Last inspection dates of a station. A blank keeps the earlier date; a later report replaces it. */
+  nextInsp(old, i, date) {
+    const o = Object.assign({ ti: '', tiD: '', off: '', offD: '' }, old || {});
+    ['ti', 'off'].forEach(k => { if (i[k] && date >= (o[k + 'D'] || '')) { o[k] = i[k]; o[k + 'D'] = date; } }); return o;
   },
   /* Points the TI must look at. sev 3 = act today, 2 = check, 1 = verify when convenient. */
   flags(d, hist, date) {
@@ -342,13 +350,13 @@ const NS = {
         const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
         /* Station links are open to anyone who knows them, so no staff names go out with them. */
         const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }, ...['pmeL', 'refL', 'campL'].map(k => ({ [k]: (h.s[k] || []).map(() => '*') }))) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/[:,] SM .*$/, '') }) : a;
-        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).filter(a => a.date >= cfg.start).slice(-3).reverse().map(plain) };
+        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist, insp: user.role === 'TI' ? null : s.insp }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).filter(a => a.date >= cfg.start).slice(-3).reverse().map(plain) };
       }
       const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
       const d = NS.clean(p.data, s.counters), before = (NS.prevCounters(s.hist, date)[0] || {}).s;
       /* '*' stands for a name already on record, which an open station link does not show. */
       ['pme', 'ref', 'camp'].forEach(k => { const l = d.q9[k + 'L']; if (l.indexOf('*') >= 0) { d.q9[k + 'L'] = ((before || {})[k + 'L'] || []).concat(l.filter(x => x !== '*')); d.q9[k] = String(d.q9[k + 'L'].length || ''); } });
-      const bad = NS.validate(d, s.hist, date); if (bad.length) return { invalid: bad };
+      const bad = NS.validate(d, s.hist, date, today); if (bad.length) return { invalid: bad };
       if (JSON.stringify(d).length > 30000) return { err: 'विवरण छोटा करें / Please shorten the details' };
       const fl = NS.flags(d, s.hist, date), due = NS.addDays(date, 1), now = db.now();
       const ontime = now.slice(0, 10) < due || (now.slice(0, 10) === due && now.slice(11, 16) <= cfg.cutoff);
@@ -357,6 +365,7 @@ const NS = {
       try { db.saveReport({ at: now, date, code: s.code, name: s.name, sec: s.sec, by: d.name, role: user.role === 'SS' ? 'SS' : user.role + ' for SS', ontime, flags: fl, d }); } catch (x) { db.unclaim(s.code, date); throw x; }
       db.saveHist(s.code, s.hist.filter(h => h.d !== date).concat({ d: date, v: d.q5.vals, s: d.q9 }).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15).map((h, i) => i > 3 ? { d: h.d, v: h.v } : h));
       db.saveBase(s.code, NS.nextBase(s.base, d, s.hist, date, cfg.start));
+      db.saveInsp(s.code, NS.nextInsp(s.insp, d.insp, date));
       db.saveNames(NS.nameRows(d, before, s.hist.some(h => h.d === date)).map(x => [now, date, s.code, s.sec, x.n, x.w, x.t, x.k]));
       return { ok: 1, at: now, ontime, flags: fl };
     }
@@ -364,7 +373,7 @@ const NS = {
     const secs = {}; scope.forEach(s => secs[s.sec] = 1);
     if (action === 'all') {
       const days = +p.days === 90 ? 90 : 8, from = [NS.addDays(today, -days), cfg.start].sort()[1];
-      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', master, resp: user.role === 'TI' ? [] : db.resp().filter(x => x[2].some(q => secs[q])), role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec, s.base || {}]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
+      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', master, resp: user.role === 'TI' ? [] : db.resp().filter(x => x[2].some(q => secs[q])), role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec, s.base || {}].concat(user.role === 'TI' ? [] : [s.insp || {}])), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
     }
     /* Record older than the 90 days that the dashboard already holds. A corrected report replaces its earlier lines. */
     if (action === 'names') { const lim = NS.addDays(today, -90), all2 = db.names().filter(x => secs[x[3]] && x[1] >= cfg.start), top = {}; all2.forEach(x => { const k = x[2] + '|' + x[1]; if (!top[k] || x[0] > top[k]) top[k] = x[0]; }); return { rows: all2.filter(x => x[1] < lim && x[5] !== 'none' && x[0] === top[x[2] + '|' + x[1]]).map(x => x.slice(1)) }; }
@@ -408,7 +417,7 @@ const NS = {
   const draftKey = () => 'ns1:' + F.st.code + ':' + F.date;
   const YN = (path, v, flip) => `<div class="yn">${[[!flip, 'हाँ / Yes'], [!!flip, 'नहीं / No']].map(o => `<button type="button" data-set="${path}" data-v="${o[0]}" aria-pressed="${v === o[0]}" class="${v === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
   const get = p => p.split('.').reduce((o, k) => o[k], F.d), put = (p, v) => { const a = p.split('.'), l = a.pop(); a.reduce((o, k) => o[k], F.d)[l] = v; };
-  const inp = (p, hi, en, o) => { o = o || {}; const id = 'f-' + p.replace(/\./g, '-'); return `<label class="${o.w ? 'w' : ''}" for="${id}">${hi} <small>${en}</small><input id="${id}" data-in="${p}" value="${esc(get(p))}" type="${o.t || 'text'}" ${o.n ? 'inputmode="numeric" maxlength="6"' : 'maxlength="' + (o.m || 300) + '"'} ${o.l ? 'list="' + o.l + '"' : ''} ${o.h ? `placeholder="${esc(o.h)}"` : ''} autocomplete="off"></label>`; };
+  const inp = (p, hi, en, o) => { o = o || {}; const id = 'f-' + p.replace(/\./g, '-'); return `<label class="${o.w ? 'w' : ''}" for="${id}">${hi} <small>${en}</small><input id="${id}" data-in="${p}" value="${esc(get(p))}" type="${o.t || 'text'}" ${o.n ? 'inputmode="numeric" maxlength="6"' : 'maxlength="' + (o.m || 300) + '"'} ${o.l ? 'list="' + o.l + '"' : ''} ${o.h ? `placeholder="${esc(o.h)}"` : ''} ${o.x || ''} autocomplete="off"></label>`; };
   const pick = (p, hi, en, opts) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span><div class="pick">${opts.map(o => `<button type="button" data-set="${p}" data-v="${esc(o[0])}" aria-pressed="${get(p) === o[0]}" class="${get(p) === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div></div>`;
   const yn2 = (p, hi, en) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span>${YN(p, get(p))}</div>`;
   const ROW = {
@@ -445,8 +454,8 @@ const NS = {
   const shunt = () => +F.d.q4.n > 0 ? `<p class="lab" style="margin-top:14px">क्या किसी शंटिंग ऑर्डर में कोई कमी मिली? <small>Any deficiency found?</small></p>${YN('q4.ok', F.d.q4.ok, 1)}${F.d.q4.ok === false ? `<div class="row">${smIn('q4.sm', 'संबंधित SM का नाम', 'SM concerned')}${inp('q4.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : ''}` : '';
   const why = () => odd() ? `<div class="row">${pick('q5.why', 'रीडिंग में इतना अंतर क्यों है?', 'Why is the reading unusual?', [['Failure', 'फेलियर'], ['Testing', 'टेस्टिंग'], ['Route cancelled', 'रूट कैंसिल'], ['Counter changed or reset', 'काउंटर बदला / रीसेट'], ['Earlier reading was wrong', 'पिछली रीडिंग गलत थी'], ['Other', 'अन्य']])}${inp('q5.whyD', 'विवरण', F.d.q5.why === 'Other' ? 'Details' : 'Details, if any', { w: 1 })}</div>` : '';
   const errs = q => F.errs.filter(e => e[0] === q).map(e => `<p class="err">${e[1]} <small>${e[2]}</small></p>`).join('');
-  const pend = () => { const s = {}; NS.validate(NS.clean(F.d, F.st.counters), F.st.hist, F.date).forEach(e => s[e[0]] = 1); return s; };
-  const prog = () => { const p = pend(); let n = 0; for (let i = 0; i < 10; i++) { const ok = !p[i], c = $('#q' + i), s = $('#s' + i); if (ok && i) n++; if (ok && c) c.querySelectorAll('.err').forEach(e => e.remove()); if (c) c.classList.toggle('ok', ok); if (s) s.className = ok ? 'on' : ''; } const t = $('#pn'); if (t) t.textContent = `9 में से ${n} पूरे`; };
+  const pend = () => { const s = {}; NS.validate(NS.clean(F.d, F.st.counters), F.st.hist, F.date, ist()).forEach(e => s[e[0]] = 1); return s; };
+  const prog = () => { const p = pend(); let n = 0; for (let i = 0; i < 11; i++) { const ok = !p[i], c = $('#q' + i), s = $('#s' + i); if (ok && i && i < 10) n++; if (ok && c) c.querySelectorAll('.err').forEach(e => e.remove()); if (c) c.classList.toggle('ok', ok); if (s) s.className = ok ? 'on' : ''; } const t = $('#pn'); if (t) t.textContent = `9 में से ${n} पूरे`; };
   /* One line for each of the nine points: used on the check page and in the WhatsApp summary. */
   const brief = d => { const reg = NS.REGS.filter(x => d.q2.chk.indexOf(x[0]) >= 0).length; return [
     [!d.q1.y, d.q1.y ? d.q1.rows.length + ' - ' + d.q1.rows.map(x => `${x.gear} (${x.from} से ${x.to || 'जारी'}${+x.tn ? `, ${x.tn} गाड़ी ${x.tm} मिनट` : ''})`).join('; ') : 'कोई नहीं'],
@@ -464,7 +473,7 @@ const NS = {
     const d = ready();
     app.className = 'f';
     app.innerHTML = `<header class="band"><div class="wrap slim"><h1>एक बार जाँच लें</h1><p class="dim">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)} (00:00 से 24:00 बजे)<br>Check your answers before sending</p></div></header>
-    <main class="wrap slim"><section class="q">${brief(d).map((x, i) => `<div class="rv ${x[0] ? '' : 'at'}"><i>${i + 1}</i><div><b>${TOPIC[i][0]}</b> <small>${TOPIC[i][1]}</small><p>${esc(x[1])}</p></div><button type="button" data-goto="${i + 1}" aria-label="${TOPIC[i][1]}: change">बदलें</button></div>`).join('')}<p class="mt">भरने वाले: <b>${esc(d.name)}</b></p><p class="note"><b>भेजने के बाद रिपोर्ट बदली नहीं जा सकेगी।</b> सब जाँच कर ही भेजें। <small>After sending, the report cannot be changed. Check everything first.</small></p></section>
+    <main class="wrap slim"><section class="q">${brief(d).map((x, i) => `<div class="rv ${x[0] ? '' : 'at'}"><i>${i + 1}</i><div><b>${TOPIC[i][0]}</b> <small>${TOPIC[i][1]}</small><p>${esc(x[1])}</p></div><button type="button" data-goto="${i + 1}" aria-label="${TOPIC[i][1]}: change">बदलें</button></div>`).join('')}<div class="rv"><i>•</i><div><b>निरीक्षण की तारीखें</b> <small>Inspection dates</small><p>सेक्शनल TI: ${NS.dmy(d.insp.ti) || 'नहीं भरी'}<br>ऑपरेटिंग अधिकारी: ${NS.dmy(d.insp.off) || 'नहीं भरी'}</p></div><button type="button" data-goto="10" aria-label="Inspection dates: change">बदलें</button></div><p class="mt">भरने वाले: <b>${esc(d.name)}</b></p><p class="note"><b>भेजने के बाद रिपोर्ट बदली नहीं जा सकेगी।</b> सब जाँच कर ही भेजें। <small>After sending, the report cannot be changed. Check everything first.</small></p></section>
     <div class="send two"><button type="button" data-goto="1">वापस / Back</button><button type="button" class="pri" data-send ${F.busy ? 'disabled' : ''}>${F.busy ? 'भेजा जा रहा है…' : 'रिपोर्ट भेजें / Send'}</button></div></main>`;
   }
   function form() {
@@ -477,19 +486,23 @@ const NS = {
     ${F.remarks.length ? `<div class="note"><b>TI / मंडल TI की टिप्पणी</b> <small>Replies to your reports</small>${F.remarks.map(r => `<p style="margin-top:6px">${NS.dmy(r.date)}: ${esc(r.t)}<br><b>${esc(r.remark)}</b></p>`).join('')}</div>` : ''}
     ${lk ? '</main>' : `<section class="q" id="q0">${inp('name', 'रिपोर्ट भरने वाले का नाम', 'Name of the person filling this report', { m: 60 })}${errs(0)}</section>
     ${Q(dt).map((q, i) => `<section class="q" id="q${i + 1}"><p class="tp"><i>${i + 1}</i><b>${TOPIC[i][0]}</b><small>${TOPIC[i][1]}</small><em>✓ पूरा</em></p><h2>${q[0]}</h2><p class="en">${q[1]}</p>${q[2]()}${errs(i + 1)}</section>`).join('')}
+    <section class="q" id="q10"><p class="tp"><b>नोट: निरीक्षण की तारीखें</b><small>Note: inspection dates</small></p><p class="en">नया निरीक्षण हो तो ही तारीख बदलें। Change a date only after a new inspection.</p><div class="row">${inp('insp.ti', 'सेक्शनल TI का पिछला निरीक्षण', 'Last sectional TI inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('ti')}${inp('insp.off', 'ऑपरेटिंग अधिकारी का पिछला निरीक्षण', 'Last operating officer inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('off')}</div>${errs(10)}</section>
     <datalist id="nms">${known2().map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="near">${F.near.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="send"><button type="button" class="pri" data-review>आगे बढ़ें और जाँचें / Continue</button></div></main>`}`;
     prog();
   }
+  /* Phones show dates in their own order, so the chosen date is repeated as dd.mm.yyyy. */
+  const dmText = k => F.d.insp[k] ? 'चुनी गई तारीख: ' + NS.dmy(F.d.insp[k]) : 'तारीख नहीं भरी', dmLine = k => `<p class="dim w" data-dm="${k}" style="margin-top:-4px">${dmText(k)}</p>`;
   const canFix = () => !!(F.back && D && D.role === 'DTI'), locked = () => F.dates.some(x => x.d === F.date && x.sent) && !canFix();
   const redraw = () => { const y = scrollY, a = [...document.querySelectorAll('section.q[id]')].find(q => q.getBoundingClientRect().bottom > 80), t = a && a.getBoundingClientRect().top; form(); scrollTo(0, y); const b = a && document.getElementById(a.id); if (b) scrollBy(0, b.getBoundingClientRect().top - t); };
   const save = () => mem.set(draftKey(), JSON.stringify(F.d));
   const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = JSON.parse(JSON.stringify(Object.assign(NS.blank([]).q9, h.s))); F.pre = true; } };
+  const carryInsp = () => { const i = F.st.insp || {}; ['ti', 'off'].forEach(k => { if (!F.d.insp[k] && i[k]) F.d.insp[k] = i[k]; }); };
   function openDay(date) {
     F.date = date; F.done = false; F.errs = []; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
     let o = null; try { o = JSON.parse(mem.get(draftKey()) || 'null'); } catch (e) { o = null; }
     const old = canFix() && D.by[F.st.code + '|' + date]; if (old && F.dates.some(x => x.d === date && x.sent)) { F.d = NS.clean(Object.assign({}, old.d, { name: '' }), F.st.counters); if (F.d.q9.y === null) carry(); } else if (o) { F.d = NS.clean(o, F.st.counters); Object.keys(F.d.q5.vals).forEach(c => { if (F.d.q5.vals[c] === 'NA') F.d.q5.vals[c] = ''; }); } else carry();
-    form(); scrollTo(0, 0);
+    carryInsp(); form(); scrollTo(0, 0);
   }
   const cacheKey = () => 'ns1:L:' + auth.k.slice(0, 10);
   const daysHtml = () => F.dates.map(x => `<button type="button" data-day="${x.d}" class="${x.d === F.date ? 'on' : ''}" aria-pressed="${x.d === F.date}">${NS.dmy(x.d)}<small>${x.sent ? '✓ भेजी जा चुकी' : 'बाकी है'}</small></button>`).join('');
@@ -506,15 +519,16 @@ const NS = {
     const wait = !back && ID && !auth.k ? enterSS() : call('load', { code }), t = k ? k.today || ist() : ''; wait.catch(() => 0); let me = null;
     if (k) {
       const dates = [1, 2].map(n => NS.addDays(t, -n)).filter((d, n) => k.start ? d >= k.start : !n).map(d => ({ d, sent: k.hist.some(h => h.d === d) }));
-      if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [], wait }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
+      if (dates.length) { me = F = { st: { code: k.code, counters: k.counters, hist: k.hist, insp: k.insp }, dates, cutoff: k.cutoff || '10:00', near: k.near || [], remarks: [], back, errs: [], wait }; openDay((dates.find(x => x.d === date) || dates[0]).d); }
     }
     let r; try { r = await wait; } catch (e) { return me ? F === me && toast('इंटरनेट धीमा है। आप भरते रहें। / Slow connection. You can keep filling.') : fail(NET); }
     if (me && F !== me) return; if (r.err && !r.pin && ID && !back && mem.get(idKey())) { mem.del(idKey()); mem.del(cacheKey()); auth.k = ''; F = null; return start(); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
     /* The server does not send names to an open link; this phone puts back the ones it already knows. */
     if (k && !back) r.station.hist.forEach(h => { const o = k.hist.find(x => x.d === h.d); if (h.s && o && o.s) ['pmeL', 'refL', 'campL'].forEach(q => { const a = h.s[q] || [], b = o.s[q] || []; if (a.length && a.length === b.length && b.indexOf('*') < 0) h.s[q] = b; }); });
-    if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near }));
+    if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, insp: r.station.insp, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
+    { const a = me.st.insp || {}, b = r.station.insp || {}; ['ti', 'off'].forEach(q => { if (b[q] && (!me.d.insp[q] || me.d.insp[q] === a[q])) { me.d.insp[q] = b[q]; const x = $('#f-insp-' + q); if (x) { x.value = b[q]; document.querySelector(`[data-dm="${q}"]`).textContent = 'चुनी गई तारीख: ' + NS.dmy(b[q]); } } }); }
     Object.assign(me, { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks });
     const cur = r.dates.find(x => x.d === me.date); if (!cur) return openDay(r.dates[0].d);
     if (!same) me.d = NS.clean(me.d, r.station.counters); if (me.d.q9.y === null) carry();
@@ -522,7 +536,7 @@ const NS = {
   }
   const showErrs = () => { F.rev = false; form(); $('#q' + F.errs[0][0]).scrollIntoView(); toast(F.errs.length + ' जगह जानकारी बाकी है / Please complete the marked places'); };
   function check() {
-    F.errs = NS.validate(ready(), F.st.hist, F.date);
+    F.errs = NS.validate(ready(), F.st.hist, F.date, ist());
     if (F.errs.length) return showErrs();
     F.rev = true; form(); scrollTo(0, 0);
   }
@@ -533,14 +547,14 @@ const NS = {
     if (r.sent) { F.dates.find(x => x.d === F.date).sent = true; F.rev = false; mem.del(draftKey()); form(); return scrollTo(0, 0); }
     if (r.err) { redraw(); return toast(r.err); }
     F.done = true; const text = waText(ready()), nl = NS.names(ready()).map(x => x.n); if (nl.length) mem.set(nmKey(), JSON.stringify([...new Set(nl.concat(known2()))].slice(0, 60))); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
-    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: ready().q9 }); if (!F.back && BOOT.api) { try { const c = JSON.parse(mem.get(cacheKey())); c.hist = F.st.hist.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15); mem.set(cacheKey(), JSON.stringify(c)); } catch (e) { mem.del(cacheKey()); } }
+    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: ready().q9 }); F.st.insp = NS.nextInsp(F.st.insp, ready().insp, F.date); if (!F.back && BOOT.api) { try { const c = JSON.parse(mem.get(cacheKey())); c.insp = F.st.insp; c.hist = F.st.hist.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15); mem.set(cacheKey(), JSON.stringify(c)); } catch (e) { mem.del(cacheKey()); } }
     app.innerHTML = `<main class="wrap slim done"><h1>रिपोर्ट मिल गई। धन्यवाद!</h1><p style="margin-top:8px">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)}</p><p style="margin-top:20px"><a class="btn wag" target="_blank" rel="noopener" href="${esc(wa(text))}">WhatsApp पर शेयर करें / Share on WhatsApp</a></p>${r.flags.length ? `<div class="note"><b>TI ये बातें देखेंगे</b> <small>Points your TI will check</small>${r.flags.map(f => `<p style="margin-top:6px">${esc(f.t)}</p>`).join('')}</div>` : ''}<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">${left.length ? `<button type="button" class="pri" data-day="${left[0].d}">${NS.dmy(left[0].d)} की रिपोर्ट भरें</button>` : ''}${F.back ? '<button type="button" data-back>Back to dashboard</button>' : ''}</p></main>`; scrollTo(0, 0);
   }
   /* ---------- Dashboard: loads once, then every tab works from memory ---------- */
   let B = null, D = null, ver = 0;
-  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends'], ['pend', 'Pending'], ['names', 'Names']], EMBED = document.documentElement.classList.contains('embed');
+  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends'], ['pend', 'Pending'], ['names', 'Names'], ['insp', 'Inspections']], EMBED = document.documentElement.classList.contains('embed');
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0, d5 = s => NS.dmy(s).slice(0, 5), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const tabs = () => TABS.filter(t => t[0] !== 'pend' || (D && D.role !== 'TI' && !(B && asTI()))).concat(D && !D.view ? [['links', 'Links']] : []);
+  const tabs = () => TABS.filter(t => ['pend', 'insp'].indexOf(t[0]) < 0 || (D && D.role !== 'TI' && !(B && asTI()))).concat(D && !D.view ? [['links', 'Links']] : []);
   const say = () => { if (EMBED) parent.postMessage({ ns: 'state', tab: F ? '' : B.tab, tabs: tabs() }, location.origin); };
   let RAW = null;
   const keepRaw = () => { if (BOOT.api) { try { sessionStorage.setItem('ns1:d', JSON.stringify([auth.k, RAW])); } catch (e) { sessionStorage.removeItem('ns1:d'); } } };
@@ -549,7 +563,7 @@ const NS = {
     if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start && NS.dayDiff(RAW.today, r.today) < 8) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps) }); }
     RAW = r; keepRaw();
     const sec = {}; r.stations.forEach(s => sec[s[0]] = s[2]);
-    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2], base: s[3] || {} })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
+    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2], base: s[3] || {}, insp: s[4] || {} })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
     index();
   }
   function index() { ver++; memo = {}; D.by = {}; D.reps.forEach(r => D.by[r.code + '|' + r.date] = r); D.done = {}; D.doneD = {}; const ft = {}; D.reps.forEach(r => r.flags.forEach(f => ft[r.code + '|' + r.date + '|' + f.k] = f.t)); D.acts.forEach(a => { if (ft[a.id] === undefined || ft[a.id] === a.t) (a.d ? D.doneD : D.done)[a.id] = a; }); D.secs = [...new Set(D.stations.map(s => s.sec))]; }
@@ -694,6 +708,16 @@ const NS = {
       + card('Divisional TIs', 'Tap a name to see his points', tab('d')) + card('Sectional TIs', 'Reports awaited are of ' + NS.dmy(D.last), tab('t'))
       + card(who ? 'Points of ' + esc(who) : 'Every point, and with whom it is pending', 'Each point is closed twice, once by the TI and once by the Divisional TI', `<div class="pills">${F2.map(f => `<button type="button" data-pp="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]} ${sel.filter(f[2]).length}</button>`).join('')}</div>` + (list.slice(0, lim).map(point).join('') || none('Nothing here.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''), who ? '<button type="button" class="btn sm" data-own="">Show all names</button>' : '');
     },
+    /* Last inspection dates as written by the stations. Not sent to a sectional TI. */
+    insp() {
+      const st = D.stations.filter(s => !B.sec || s.sec === B.sec), ago = v => v ? NS.dayDiff(v, D.today) : null, k = B.ik === 'off' ? 'off' : 'ti', F3 = [['', 'All', () => 1], ['late', 'TI inspection over 30 days', s => ago(s.insp.ti) > 30], ['no', 'Date not given', s => !s.insp.ti || !s.insp.off]], cur = F3.find(f => f[0] === (B.iq || '')) || F3[0];
+      const list = st.filter(cur[2]).sort((a, b) => (a.insp[k] ? 1 : 0) - (b.insp[k] ? 1 : 0) || (a.insp[k] < b.insp[k] ? -1 : a.insp[k] > b.insp[k] ? 1 : 0)).sort((a, b) => cur[0] === 'no' ? 0 : (b.insp[k] ? 1 : 0) - (a.insp[k] ? 1 : 0)), lim = B.more ? 1000 : 25;
+      const cell = (v, red) => v ? `<strong>${NS.dmy(v)}</strong><small class="${red && ago(v) > 30 ? 'bad' : 'mut'}">${ago(v) > 0 ? plural(ago(v), 'day') + ' ago' : 'Today'}</small>` : '<small class="mut">Not given</small>';
+      const th = (q, t) => `<th><button type="button" class="lnk" data-ik="${q}" aria-pressed="${k === q}">${t}${k === q ? ' ↓' : ''}</button></th>`;
+      return head('Inspections', `${B.sec ? esc(B.sec) + ' section' : D.view || D.master ? 'Whole division' : 'Your sections'}, latest dates written by the stations`, secSel())
+      + `<div class="pills">${F3.map(f => `<button type="button" data-iq="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]}${f[0] ? ' ' + st.filter(f[2]).length : ''}</button>`).join('')}</div>`
+      + card('Last inspection of each station', 'Longest ago first. Tap a heading to sort by it. A new date from the station replaces the old one.', list.length ? `<div class="tw"><table class="tb ins"><thead><tr><th>Station</th>${th('ti', 'Sectional TI')}${th('off', 'Operating officer')}</tr></thead><tbody>${list.slice(0, lim).map(s => `<tr><td><button type="button" class="lnk" data-stn="${esc(s.code)}">${esc(s.code)}</button><small class="mut">${esc(s.sec)}</small></td><td>${cell(s.insp.ti, 1)}</td><td>${cell(s.insp.off)}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? '<button type="button" class="btn wide" data-more>Show all</button>' : ''}` : none('No station here.'));
+    },
     names() {
       const g = range(), all = namesIn(), F1 = [['', 'All names', () => 1], ['bad', 'Working lapses', p => p.bad], ['rep', 'More than once', p => p.bad > 1]].concat(Object.keys(NS.KIND).filter(k => k !== 'due').map(k => [k, NS.KIND[k], p => p.l.some(x => x.w === k || (x.w === 'due' && isDue(k)))])), cur = F1.find(f => f[0] === (B.nk || '')) || F1[0], list = all.filter(cur[2]), lim = B.more ? 1000 : 30;
       const row = p => { const c = {}; p.l.forEach(x => { const k = x.w + (isDue(x.w) && x.end ? '-' : ''); c[k] = (c[k] || 0) + 1; }); return `<details class="nmr" data-q="${esc((p.n + ' ' + p.code + ' ' + p.sec).toLowerCase())}"><summary><div class="nh"><b>${esc(p.n)}</b> <span class="mut">${esc(p.code)}, ${esc(p.sec)} section</span></div><div class="nt">${Object.keys(c).map(k => { const w = k.replace('-', ''); return `<span class="tag" style="--a:var(--${KC[w] || 's3'})">${NS.KIND[w]}${k !== w ? ' (cleared)' : c[k] > 1 ? ' ' + c[k] : ''}</span>`; }).join('')}</div></summary>${p.l.map(x => `<div class="ev one"><b>${d5(x.date)}.${x.date.slice(2, 4)}</b><p><strong>${NS.KIND[x.w]}</strong>${x.t ? ': ' + esc(x.t) : isDue(x.w) ? ', reported since ' + NS.dmy(x.date) : ''}${nameState(x)}</p></div>`).join('')}<p><button type="button" class="btn sm" data-stn="${esc(p.code)}">Open ${esc(p.code)} record</button></p></details>`; };
@@ -779,7 +803,7 @@ const NS = {
     if (BOOT.api && (EMBED || role)) { if (auth.p) return board(); if (BOOT.keep) BOOT.keep(auth.k); return pin(role === 'TI' ? 'Enter your mobile number (10 digits)' : 'Enter your PIN'); }
     if (ID) return openForm(ID.slice(2).toUpperCase(), false, '', null);
     let r; const w = call('load', {}); try { r = await w; } catch (e) { return fail(NET); }
-    if (r.station) return openForm(r.station.code, false, '', { code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near });
+    if (r.station) return openForm(r.station.code, false, '', { code: r.station.code, counters: r.station.counters, hist: r.station.hist, insp: r.station.insp, start: r.start, cutoff: r.cutoff, near: r.near });
     return r.pin ? pin(r.err) : board();
   }
 
@@ -797,16 +821,16 @@ const NS = {
       return;
     }
     if ('retry' in d) start(); if (!B || !D) return;
-    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { t.disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) { t.disabled = false; return toast(r.err); } B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pp) { B.pp = d.pp; B.more = 0; view(true); } else if ('own' in d) { B.own = B.own === d.own ? '' : d.own; if (B.own) B.pp = B.own[0]; B.more = 0; view(true); } else if (d.mine) { B.own = 'd|' + d.mine.replace(/\s/g, ''); B.pp = 'd'; go('pend'); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
+    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { t.disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) { t.disabled = false; return toast(r.err); } B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if ('iq' in d) { B.iq = d.iq; B.more = 0; view(true); } else if (d.ik) { B.ik = d.ik; view(true); } else if (d.pp) { B.pp = d.pp; B.more = 0; view(true); } else if ('own' in d) { B.own = B.own === d.own ? '' : d.own; if (B.own) B.pp = B.own[0]; B.more = 0; view(true); } else if (d.mine) { B.own = 'd|' + d.mine.replace(/\s/g, ''); B.pp = 'd'; go('pend'); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
     else if (d.as) go('today', { as: d.as, who: d.who, sec: d.as, ssec: d.as, stn: '', date: D.last, pts: 'day' }); else if ('unas' in d) go('links', { as: '', who: '', sec: '', ssec: '', stn: '' });
-    else if (d.fill) { if ($('dialog') && $('dialog').open) $('dialog').close(); const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, d.d || B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
+    else if (d.fill) { if ($('dialog') && $('dialog').open) $('dialog').close(); const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, d.d || B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), insp: (D.stations.find(s => s.code === d.fill) || {}).insp, start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
     else if ('themeBtn' in d) { const h = document.documentElement, dark = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; h.dataset.theme = dark ? 'light' : 'dark'; mem.set('ddtheme', h.dataset.theme); }
   });
   app.addEventListener('click', e => { const tr = e.target.closest('tr[data-stn],tr[data-sec]'); if (tr && !e.target.closest('button') && !F) { if (tr.dataset.stn) go('station', { stn: tr.dataset.stn }); else go('section', { ssec: tr.dataset.sec }); } });
   app.addEventListener('input', e => {
     const d = e.target.dataset; if (!F) return; F.touched = true;
-    if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; F.d.q4.sm = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
+    if (d.in) { put(d.in, e.target.value); const dm = /^insp\.(ti|off)$/.exec(d.in); if (dm) document.querySelector(`[data-dm="${dm[1]}"]`).textContent = dmText(dm[1]); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; F.d.q4.sm = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
     if (d.cnt) { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; F.d.q5.vals[d.cnt] = v; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
   app.addEventListener('click', e => { if (e.target.type === 'date' && e.target.closest('.dbox')) { try { e.target.showPicker(); } catch (x) { return; } } });
