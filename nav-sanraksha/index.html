@@ -499,7 +499,7 @@ const NS = {
     try { const c = JSON.parse(mem.get(cacheKey()) || 'null'); if (c && c.code && c.counters.length) return c; } catch (e) { mem.del(cacheKey()); }
     const s = LINK.get('s') || '', c = (LINK.get('c') || '').split('.').filter(x => /^[A-Z0-9]{1,8}$/.test(x)); return /^[A-Z0-9]{1,8}$/.test(s) && c.length ? { code: s, counters: c, hist: [] } : ID && window.NS_C ? { code: ID.slice(2).toUpperCase(), counters: window.NS_C.split('.'), hist: [] } : null;
   }
-  const noDates = r => fail('रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
+  const noDates = r => fail(r.station.code + ' नव संरक्षा रिपोर्ट। लिंक सही है। रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / ' + r.station.code + ' link is working. Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
   /* Opens the form at once from what is known; the server's answer is fitted in when it comes. */
   const enterSS = () => call('enter', { id: ID }).then(r => { if (r.k) { auth.k = r.k; mem.set(idKey(), r.k); } return r.load || r; });
   async function openForm(code, back, date, k) {
