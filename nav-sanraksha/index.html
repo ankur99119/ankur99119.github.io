@@ -27,6 +27,7 @@ input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--dim);font-size:14px}.r{text-align:right;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.noprint{display:none!important}body{background:#fff;color:#000}table{font-size:10px}.band{background:none;color:#000}}
+.bd .pn td:first-child,.bd .pn th:first-child{text-align:left}.pn td small{display:block;font-size:12px}.bd .pn .lnk{justify-content:flex-start;text-align:left}.pn tr.on{background:var(--sf2)}.pn .rm{display:inline-block;font-size:12px;padding:4px 0;color:var(--s1);text-decoration:underline}.bd .pn th:first-child{width:38%}
 </style>
 </head>
 <body>
@@ -307,7 +308,9 @@ const NS = {
     const cfg = db.config(), today = db.today(), user = db.user(auth || {});
     if (!user) return { err: 'यह लिंक मान्य नहीं है। अपने TI से नया लिंक लें। / This link is not valid. Ask your TI for a new one.' };
     if (user.err) return user;
-    const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => user.role === 'DTI' || user.role === 'VIEW' || user.secs.indexOf(s.sec) >= 0);
+    /* A Divisional TI with sections sees and closes those only. Without sections he is the master. */
+    const master = user.role === 'DTI' && !(user.secs || []).filter(Boolean).length, wide = master || user.role === 'VIEW';
+    const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => wide || user.secs.indexOf(s.sec) >= 0);
     if (action === 'hello') return { role: user.role, name: user.name, code: user.code || '' };
     const lastDay = NS.addDays(today, -1);
     if (user.role === 'VIEW' && action !== 'all' && action !== 'photo' && action !== 'names') return { err: 'This login is for viewing only' };
@@ -338,7 +341,7 @@ const NS = {
     const secs = {}; scope.forEach(s => secs[s.sec] = 1);
     if (action === 'all') {
       const days = +p.days === 90 ? 90 : 8, from = [NS.addDays(today, -days), cfg.start].sort()[1];
-      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
+      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', master, resp: user.role === 'TI' ? [] : db.resp().filter(x => x[2].some(q => secs[q])), role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
     }
     /* Record older than the 90 days that the dashboard already holds. A corrected report replaces its earlier lines. */
     if (action === 'names') { const lim = NS.addDays(today, -90), all2 = db.names().filter(x => secs[x[3]]), top = {}; all2.forEach(x => { const k = x[2] + '|' + x[1]; if (!top[k] || x[0] > top[k]) top[k] = x[0]; }); return { rows: all2.filter(x => x[1] < lim && x[5] !== 'none' && x[0] === top[x[2] + '|' + x[1]]).map(x => x.slice(1)) }; }
@@ -346,10 +349,10 @@ const NS = {
       const m = String(p.id || '').split('|'), remark = String(p.remark || '').replace(/\s+/g, ' ').trim().slice(0, 300), s = scope.filter(x => x.code === m[0])[0];
       if (!s || !NS.isDate(m[1])) return { err: 'Point not found' }; if (remark.length < 5) return { err: 'Write what was checked or done' };
       const r = db.reports(m[1]).filter(x => x.code === m[0] && x.date === m[1])[0], f = r && r.flags.filter(x => x.k === m[2])[0]; if (!f) return { err: 'Point not found' };
-      const own = user.role === 'DTI', id = m.slice(0, 3).join('|'); if (db.actions(s.code).some(a => a.id.replace(/\|D$/, '') === id && NS.byD(a) === own)) return { err: 'You have already closed this' };
+      const own = user.role === 'DTI', id = m.slice(0, 3).join('|'), was = db.actions(s.code).filter(a => a.id.replace(/\|D$/, '') === id && NS.byD(a) === own)[0]; if (was) return { err: was.by === user.name ? 'You have already closed this' : 'Already closed by ' + was.by };
       db.saveAction({ at: db.now(), id: id + (own ? '|D' : ''), code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
     }
-    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis() : [] };
+    if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis('TI').filter(t => t.sec.split(',').some(q => secs[q.trim()])).map(t => master ? t : { name: t.name, sec: t.sec, mobile: t.mobile }) : [], dtis: master ? db.tis('DTI') : [] };
     if (action === 'photo') {
       const r = db.reports(String(p.date)).filter(x => x.code === p.code && x.date === p.date && secs[x.sec])[0]; if (!r || !r.photo) return { err: 'No photo' };
       return { img: db.photo(r.photo) };
@@ -361,7 +364,7 @@ const NS = {
 </script>
 <script>
 {
-  const m = /k=([a-z0-9]{20,64})/.exec(location.hash), id = /\/((?:ss|ti)[a-z0-9]{1,8})(?:\.html)?$/.exec(location.pathname), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
+  const m = /k=([a-z0-9]{20,64})/.exec(location.hash), id = /\/((?:ss|ti|dti)[a-z0-9]{1,8})(?:\.html)?$/.exec(location.pathname), f = { get() { try { return localStorage.getItem('ns1:k') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('ns1:k', v); } catch (e) { return; } } };
   if (window.top !== window.self) document.documentElement.classList.add('embed');
   window.NS_BOOT = { id: id && !m ? id[1] : '', k: m ? m[1] : id ? '' : f.get(), api: 'https://script.google.com/macros/s/AKfycbxLqRPHr1lPJD40DvNu1ldEboBN1a6g-vXlgrBwCqPIMfDyv_iScDSE6aYzWMzixtIh/exec', keep: f.set };
 }
@@ -522,9 +525,9 @@ const NS = {
 
   /* ---------- Dashboard: loads once, then every tab works from memory ---------- */
   let B = null, D = null, ver = 0;
-  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends'], ['names', 'Names']], EMBED = document.documentElement.classList.contains('embed');
+  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends'], ['pend', 'Pending'], ['names', 'Names']], EMBED = document.documentElement.classList.contains('embed');
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0, d5 = s => NS.dmy(s).slice(0, 5), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const tabs = () => TABS.concat(D && !D.view ? [['links', 'Links']] : []);
+  const tabs = () => TABS.filter(t => t[0] !== 'pend' || (D && D.role !== 'TI' && !(B && asTI()))).concat(D && !D.view ? [['links', 'Links']] : []);
   const say = () => { if (EMBED) parent.postMessage({ ns: 'state', tab: F ? '' : B.tab, tabs: tabs() }, location.origin); };
   let RAW = null;
   const keepRaw = () => { if (BOOT.api) { try { sessionStorage.setItem('ns1:d', JSON.stringify([auth.k, RAW])); } catch (e) { sessionStorage.removeItem('ns1:d'); } } };
@@ -533,7 +536,7 @@ const NS = {
     if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps) }); }
     RAW = r; keepRaw();
     const sec = {}; r.stations.forEach(s => sec[s[0]] = s[2]);
-    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2] })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
+    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2] })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
     index();
   }
   function index() { ver++; memo = {}; D.by = {}; D.reps.forEach(r => D.by[r.code + '|' + r.date] = r); D.done = {}; D.doneD = {}; D.acts.forEach(a => (a.d ? D.doneD : D.done)[a.id] = a); D.secs = [...new Set(D.stations.map(s => s.sec))]; }
@@ -555,7 +558,7 @@ const NS = {
   setInterval(() => { if (D && !F && !document.hidden && !B.closing) more(); }, 300000);
 
   function shell() {
-    const kpi = D.role !== 'TI';
+    const kpi = D.role !== 'TI' && !ID;
     app.className = 'bd';
     app.innerHTML = EMBED ? '<nav class="mtabs" aria-label="Nav Sanraksha"></nav><main class="view" id="view"></main><dialog></dialog>' : `<div class="shell"><aside class="side"><div class="brand"><div class="badge">DLI</div><div><b>Delhi Division</b><small>Northern Railway</small></div></div><nav class="snav"></nav><p class="foot">${esc(D.name)}${D.view ? ', view only' : ''}</p></aside><div><header class="tbar"><div class="tt"><span>Delhi Division</span><b>Nav Sanraksha</b><small>Ninefold Safety, daily station report</small></div>${kpi ? '<div class="seg"><button type="button" data-kpi>TI performance</button><button type="button" class="on" aria-pressed="true">Nav Sanraksha</button></div>' : ''}<button type="button" class="btn" data-theme-btn>Theme</button></header><nav class="mtabs" aria-label="Nav Sanraksha"></nav><main class="view" id="view"></main></div></div><dialog></dialog>`;
     view();
@@ -566,7 +569,7 @@ const NS = {
     v.innerHTML = D.last < D.start && B.tab !== 'links' ? `<div class="card pad"><h2>Reporting starts on ${NS.dmy(NS.addDays(D.start, 1))}</h2><p class="mut">Stations will report for ${NS.dmy(D.start)} by ${esc(D.cutoff)}.</p></div>` : (asTI() ? `<div class="asb"><p><b>TI/${esc(B.as)}, ${esc(B.who)}</b> This is what he sees. You are still in your own login.</p><button type="button" class="btn sm" data-unas>Back to my view</button></div>` : '') + V[B.tab]();
     scrollTo(0, stay ? y : 0); say();
   }
-  const getLinks = () => { if (B.links || B.asked) return; const b = B; b.asked = 1; call('links').then(r => { b.asked = 0; if (r.err) return; b.links = r.links; b.tis = r.tis || []; if (B === b && !F && !b.closing && (b.tab === 'links' || b.tab === 'today')) view(true); }).catch(() => { b.asked = 0; }); };
+  const getLinks = () => { if (B.links || B.asked) return; const b = B; b.asked = 1; call('links').then(r => { b.asked = 0; if (r.err) return; b.links = r.links; b.tis = r.tis || []; b.dtis = r.dtis || []; if (B === b && !F && !b.closing && ['links', 'today', 'pend'].indexOf(b.tab) >= 0) view(true); }).catch(() => { b.asked = 0; }); };
   const go = (tab, o) => { Object.assign(B, { tab, more: 0, closing: '' }, o || {}); if (tab === 'links') getLinks(); if (F) { F = null; shell(); } else view(); };
   window.nsTab = t => { if (B && D) go(t); };
   addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.ns === 'tab') window.nsTab(e.data.v); });
@@ -585,8 +588,10 @@ const NS = {
   const hist = () => D.full ? '' : '<span class="chip">Loading history</span>';
   const bar = (n, parts, r, attr) => `<${attr ? 'button type="button" ' + attr : 'div'} class="bar"><b>${esc(n)}</b><i>${parts.map(p => `<u style="width:${p[0]}%;background:var(--${p[1]})"></u>`).join('')}</i><span>${r}</span></${attr ? 'button' : 'div'}>`;
   const SEV = ['', ['Verify', 's1'], ['Check', 'warnt'], ['Act today', 'crit']];
-  const stage = id => { if (D.role === 'TI' || asTI()) return ''; const a = D.done[id], b = D.doneD[id]; return `<small class="stg ${a ? 'y' : ''}">${a ? `✓ TI closed on ${d5(a.at.slice(0, 10))}: ${esc(a.remark)} <span>(${esc(a.by)})</span>` : 'TI has not closed it yet'}</small>` + (D.view ? `<small class="stg ${b ? 'y' : ''}">${b ? '✓ Divisional TI closed: ' + esc(b.remark) : 'Divisional TI has not closed it yet'}</small>` : ''); };
-  const point = f => `<div class="pt"><button type="button" class="lnk" data-stn="${esc(f.code)}">${esc(f.code)}</button><div><p>${esc(f.t)}</p><small><em class="tag" style="--a:var(--${SEV[f.sev][1]})">${SEV[f.sev][0]}</em> ${d5(f.date)}${f.age > 3 ? ', open ' + f.age + ' days' : ''}</small>${stage(f.id)}</div>${D.view || asTI() ? '' : B.closing === f.id ? '' : `<button type="button" class="btn sm" data-open="${esc(f.id)}">Close</button>`}${B.closing === f.id ? `<form data-close="${esc(f.id)}"><input id="rem" class="inp" aria-label="Action taken" placeholder="What was checked or done" maxlength="300"><button class="btn pri2">Save</button><button type="button" class="btn" data-open="">Cancel</button></form>` : ''}</div>`;
+  const resp = (sec, k) => D.resp.filter(x => x[0] === k && x[2].indexOf(sec) >= 0).map(x => x[1]).join(' / ');
+  const stLine = (a, lab, name) => `<small class="stg ${a ? 'y' : ''}">${a ? `✓ ${lab} closed on ${d5(a.at.slice(0, 10))}: ${esc(a.remark)} <span>(${esc(a.by)})</span>` : `Pending with ${lab}${name ? ': ' + esc(name) : ''}`}</small>`;
+  const stage = id => { if (D.role === 'TI' || asTI()) return ''; const sec = D.secOf[id.split('|')[0]]; return stLine(D.done[id], 'TI', resp(sec, 't')) + (D.view || D.master || B.tab === 'pend' ? stLine(D.doneD[id], 'Divisional TI', resp(sec, 'd')) : ''); };
+  const point = f => `<div class="pt"><button type="button" class="lnk" data-stn="${esc(f.code)}">${esc(f.code)}</button><div><p>${esc(f.t)}</p><small><em class="tag" style="--a:var(--${SEV[f.sev][1]})">${SEV[f.sev][0]}</em> ${d5(f.date)}${f.age > 3 && !(f.a && f.b) ? ', open ' + f.age + ' days' : ''}</small>${stage(f.id)}</div>${D.view || asTI() || !mine(f.id) ? '' : B.closing === f.id ? '' : `<button type="button" class="btn sm" data-open="${esc(f.id)}">Close</button>`}${B.closing === f.id ? `<form data-close="${esc(f.id)}"><input id="rem" class="inp" aria-label="Action taken" placeholder="What was checked or done" maxlength="300"><button class="btn pri2">Save</button><button type="button" class="btn" data-open="">Cancel</button></form>` : ''}</div>`;
   /* ---------- Safety measures, worked out once per period and section ---------- */
   const lapse = d => (d.q3.ok === false ? 1 : 0) + (d.q4.ok === false ? 1 : 0) + d.q1.rows.filter(x => x.auth && x.authOk === false).length + d.q6.rows.filter(x => x.how === 'Authority' && x.authOk === false).length + d.q8.rows.filter(x => x.doc === false).length;
   const ASP = [['fail', 'Failures', 'crit', 'failures'], ['rise', 'Counter rise', 's1', 'counts'], ['cut', 'Cutting or overwriting', 's2', 'cases'], ['lapse', 'Working lapses', 'vio', 'lapses'], ['relay', 'Relay room openings', 's4', 'openings'], ['abn', 'Abnormalities', 'teal', 'cases']];
@@ -650,13 +655,28 @@ const NS = {
     return memo.people = out;
   }
   const isDue = w => NS.DUE.indexOf(w) >= 0, KC = { cut: 's2', pn: 'vio', sh: 's1', auth: 'crit', relay: 's4' };
-  const nameState = x => { if (isDue(x.w)) return x.end ? `<span class="stg y">✓ Not in the due list from ${NS.dmy(x.end)}</span>` : `<span class="stg">Still due on ${NS.dmy(x.last)}</span>`; const a = D.done[x.id], b = D.doneD[x.id]; return `<span class="stg ${a ? 'y' : ''}">${a ? '✓ TI: ' + esc(a.remark) : 'TI has not closed it yet'}</span><span class="stg ${b ? 'y' : ''}">${b ? '✓ Divisional TI: ' + esc(b.remark) : 'Divisional TI has not closed it yet'}</span>`; };
+  const nameState = x => { if (isDue(x.w)) return x.end ? `<span class="stg y">✓ Not in the due list from ${NS.dmy(x.end)}</span>` : `<span class="stg">Still due on ${NS.dmy(x.last)}</span>`; const a = D.done[x.id], b = D.doneD[x.id]; return (stLine(a, 'TI', resp(x.sec, 't')) + stLine(b, 'Divisional TI', resp(x.sec, 'd'))); };
   function namesIn() {
     const g = range(), l = people().filter(x => (!B.sec || x.sec === B.sec) && x.date <= g.z && (isDue(x.w) ? x.end || x.last : x.date) >= g.a), by = {};
     l.forEach(x => { const u = x.code + '|' + NS.nameKey(x.n), p = by[u] = by[u] || { n: x.n, code: x.code, sec: x.sec, l: [] }; p.l.push(x); if (x.last >= (p.at || '')) { p.at = x.last; p.n = x.n; } });
     const all = Object.values(by); all.forEach(p => { p.l.sort((a, b) => a.date < b.date ? 1 : -1); p.bad = p.l.filter(x => !isDue(x.w)).length; p.due = p.l.filter(x => isDue(x.w) && !x.end).length; }); return all.sort((a, b) => b.bad - a.bad || b.due - a.due || (a.at < b.at ? 1 : -1));
   }
+  /* ---------- Pending: with whom, since when, and who closed what ---------- */
+  function pendRows() {
+    const g = range(), pts = []; D.reps.forEach(r => { if (r.date < g.a || r.date > g.z || (B.sec && r.sec !== B.sec)) return; r.flags.forEach(f => { const id = r.code + '|' + r.date + '|' + f.k; pts.push({ id, code: r.code, sec: r.sec, date: r.date, sev: f.sev, t: f.t, age: NS.dayDiff(r.date, D.today), a: D.done[id], b: D.doneD[id] }); }); });
+    return pts.sort((x, y) => y.sev - x.sev || y.age - x.age);
+  }
   const V = {
+    pend() {
+      const pts = pendRows(), k0 = B.own ? B.own[0] : '', os = B.own ? B.own.slice(2).split(',') : null, F2 = [['t', 'Pending with TI', p => !p.a], ['d', 'Pending with Divisional TI', p => !p.b], ['z', 'Closed by both', p => p.a && p.b], ['c', 'Everything closed so far', p => p.a || p.b]], cur = F2.find(f => f[0] === (B.pp || 'd')), sel = pts.filter(p => !os || os.indexOf(p.sec) >= 0), list = sel.filter(cur[2]), lim = B.more ? 1000 : 12;
+      const last = D.stations.filter(s => !D.by[s.code + '|' + D.last]), own = k => D.resp.filter(x => x[0] === k && (!B.sec || x[2].indexOf(B.sec) >= 0)), mob = (k, n) => ((k === 'd' ? B.dtis : B.tis) || []).filter(x => x.name === n).map(x => x.mobile)[0] || '';
+      const tab = k => { const w = k === 'd' ? 'b' : 'a', rows = own(k).map(x => { const l = pts.filter(p => x[2].indexOf(p.sec) >= 0), o = l.filter(p => !p[w]); return { n: x[1], s: x[2], o, old: o.filter(p => p.age > 3).length, act: o.filter(p => p.sev === 3).length, c: l.length - o.length, miss: last.filter(q => x[2].indexOf(q.sec) >= 0).length }; }).sort((x, y) => y.o.length - x.o.length), rem = !D.view && (k === 't' || D.master);
+        return rows.length ? `<div class="tw"><table class="tb pn"><thead><tr><th>Name</th><th class="r">Pending</th><th class="r">Over 3 days</th><th class="r">Act today</th><th class="r">Closed</th>${k === 't' ? '<th class="r">Reports awaited</th>' : ''}</tr></thead><tbody>${rows.map(x => { const id = k + '|' + x.s.join(','), on = B.own === id, m = mob(k, x.n), st = [...new Set(x.o.map(p => p.code))]; return `<tr class="${on ? 'on' : ''}"><td><button type="button" class="lnk" data-own="${esc(id)}" aria-pressed="${on}">${esc(x.n)}</button><small class="mut">${esc(x.s.join(', '))}</small>${rem && x.o.length ? `<a class="rm" target="_blank" rel="noopener" href="${esc(sendTo(m, `नव संरक्षा\n${x.n} (${x.s.join(', ')})\nआपके पास ${x.o.length} सेफ्टी पॉइंट बंद करने बाकी हैं${x.old ? `, ${x.old} तीन दिन से ज़्यादा पुराने` : ''}।\nस्टेशन: ${st.slice(0, 40).join(', ')}${st.length > 40 ? ' ...' : ''}\nकृपया जाँच कर बंद करें।`))}">Remind on WhatsApp</a>` : ''}</td><td class="r"><strong>${x.o.length}</strong></td><td class="r ${x.old ? 'bad' : ''}">${x.old}</td><td class="r ${x.act ? 'bad' : ''}">${x.act}</td><td class="r">${x.c}</td>${k === 't' ? `<td class="r">${x.miss}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : none('No name added yet.'); };
+      const g = range(), who = os ? D.resp.filter(x => x[0] === k0 && x[2].join(',') === os.join(',')).map(x => x[1]).join(' / ') : '';
+      return head('Pending', `${B.sec ? esc(B.sec) + ' section' : D.view || D.master ? 'Whole division' : 'Your sections'}, points of ${NS.dmy(g.a)} to ${NS.dmy(g.z)}`, hist() + secSel() + daySel())
+      + card('Divisional TIs', 'Tap a name to see his points', tab('d')) + card('Sectional TIs', 'Reports awaited are of ' + NS.dmy(D.last), tab('t'))
+      + card(who ? 'Points of ' + esc(who) : 'Every point, and with whom it is pending', 'Each point is closed twice, once by the TI and once by the Divisional TI', `<div class="pills">${F2.map(f => `<button type="button" data-pp="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]} ${sel.filter(f[2]).length}</button>`).join('')}</div>` + (list.slice(0, lim).map(point).join('') || none('Nothing here.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''), who ? '<button type="button" class="btn sm" data-own="">Show all names</button>' : '');
+    },
     names() {
       const g = range(), all = namesIn(), F1 = [['', 'All names', () => 1], ['bad', 'Working lapses', p => p.bad], ['rep', 'More than once', p => p.bad > 1]].concat(Object.keys(NS.KIND).filter(k => k !== 'due').map(k => [k, NS.KIND[k], p => p.l.some(x => x.w === k || (x.w === 'due' && isDue(k)))])), cur = F1.find(f => f[0] === (B.nk || '')) || F1[0], list = all.filter(cur[2]), lim = B.more ? 1000 : 30;
       const row = p => { const c = {}; p.l.forEach(x => { const k = x.w + (isDue(x.w) && x.end ? '-' : ''); c[k] = (c[k] || 0) + 1; }); return `<details class="nmr" data-q="${esc((p.n + ' ' + p.code + ' ' + p.sec).toLowerCase())}"><summary><div class="nh"><b>${esc(p.n)}</b> <span class="mut">${esc(p.code)}, ${esc(p.sec)} section</span></div><div class="nt">${Object.keys(c).map(k => { const w = k.replace('-', ''); return `<span class="tag" style="--a:var(--${KC[w] || 's3'})">${NS.KIND[w]}${k !== w ? ' (cleared)' : c[k] > 1 ? ' ' + c[k] : ''}</span>`; }).join('')}</div></summary>${p.l.map(x => `<div class="ev one"><b>${d5(x.date)}.${x.date.slice(2, 4)}</b><p><strong>${NS.KIND[x.w]}</strong>${x.t ? ': ' + esc(x.t) : isDue(x.w) ? ', reported since ' + NS.dmy(x.date) : ''}${nameState(x)}</p></div>`).join('')}<p><button type="button" class="btn sm" data-stn="${esc(p.code)}">Open ${esc(p.code)} record</button></p></details>`; };
@@ -672,7 +692,7 @@ const NS = {
       return head('Safety today', `Station data of ${NS.dmy(B.date)}`, secSel() + `${dateBox('date', 'Date', B.date, oldest())}<a class="btn" target="_blank" rel="noopener" href="${esc(wa(share(x, day, miss)))}">Share on WhatsApp</a><button type="button" class="btn" data-print>Print report</button>`)
       + (D.role === 'TI' || asTI() ? work(st, miss, all, can) : '')
       + tiles(x, (k, t) => k === 'rise' && top && top.rise ? 'Most at ' + esc(top.code) + ', ' + top.rise : t)
-      + `<div class="g2">${card('Safety points to close', mode2 ? 'You close these separately, even after the TI has closed them' : D.view ? 'A point stays here until both the TI and the Divisional TI close it' : '', `<div class="pills">${[['day', 'This day'], ['all', 'All open']].concat(mode2 ? [['ti', 'Closed by TI'], ['no', 'Pending with TI']] : []).map(p => `<button type="button" data-pts="${p[0]}" class="${B.pts === p[0] ? 'on' : ''}">${p[1]} ${set[p[0]].length}</button>`).join('')}</div>` + (list.slice(0, lim).map(point).join('') || none('No safety point pending.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''))}
+      + `<div class="g2">${card('Safety points to close', mode2 ? D.master ? 'Each Divisional TI closes his own sections. You can also close any point.' : 'You close these separately, even after the TI has closed them' : D.view ? 'A point stays here until both the TI and the Divisional TI close it' : '', `<div class="pills">${[['day', 'This day'], ['all', 'All open']].concat(mode2 ? [['ti', 'Closed by TI'], ['no', 'Pending with TI']] : []).map(p => `<button type="button" data-pts="${p[0]}" class="${B.pts === p[0] ? 'on' : ''}">${p[1]} ${set[p[0]].length}</button>`).join('')}</div>` + (list.slice(0, lim).map(point).join('') || none('No safety point pending.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''))}
       ${card('What happened', 'Failures, blocks, relay room and other entries', ev.length ? ev.slice(0, B.more ? 400 : 8).map(q => evRow(q[0], q[1], 1)).join('') + (ev.length > 8 && !B.more ? `<button type="button" class="btn wide" data-more>Show all ${ev.length}</button>` : '') : none('Normal working at all stations that reported.'))}</div>
       ${card(multi ? 'Section position' : 'Station position', 'Stronger colour means more. Tap a row to open it.', multi ? heat(Object.values(secs), 'Section', 'sec') : heat(Object.values(one), 'Station', 'stn'))}
       ${miss.length && D.role !== 'TI' && !asTI() ? awaited(miss, can) : ''}`;
@@ -709,7 +729,8 @@ const NS = {
       const l = (B.links || []).filter(x => !B.sec || x.sec === B.sec), t = (B.tis || []).filter(x => !B.sec || x.sec.split(',').some(q => q.trim() === B.sec));
       const row = (a, b, id, href, open) => `<div class="lk"><div><b>${esc(a)}</b> <span class="mut">${esc(b)}</span><br><span class="url">/${esc(id)}</span></div><span class="two"><button type="button" class="btn sm pri2" ${open}>Open</button><button type="button" class="btn sm" data-copy="${esc(BASE + id)}">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(href)}">WhatsApp</a></span></div>`;
       return head('Links', 'Send each link once, only to the person it belongs to. The same link works every day.', secSel())
-      + (t.length && !asTI() ? card('TI links', 'The TI enters his CUG number, and his code only the first time on a phone', t.map(x => { const sc = x.sec.split(',')[0].trim(), id = 'ti' + sc.toLowerCase(); return row(sc, x.name + ', code ' + x.pass, id, sendTo(x.mobile, `TI/${sc} नव संरक्षा\n${BASE + id}\n\nलॉगिन: आपका 10 अंकों का CUG नंबर\nकोड: ${x.pass} (सिर्फ पहली बार)\nकोड किसी और को न दें।`), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`); }).join('')) : '')
+      + ((B.dtis || []).length && !asTI() && !B.sec ? card('Divisional TI links', 'He enters his mobile number, and his code only the first time on a phone', B.dtis.map(x => row(x.name, x.sec + ', code ' + x.pass, x.id, sendTo(x.mobile, `मंडल TI नव संरक्षा\n${x.name} (${x.sec})\n${BASE + x.id}\n\nलॉगिन: आपका 10 अंकों का मोबाइल नंबर\nकोड: ${x.pass} (सिर्फ पहली बार)\nलिंक और कोड किसी और को न दें।`), `data-mine="${esc(x.sec)}" data-who="${esc(x.name)}"`)).join('')) : '')
+      + (D.master && t.length && !asTI() ? card('Sectional TI links', 'The TI enters his CUG number, and his code only the first time on a phone', t.map(x => { const sc = x.sec.split(',')[0].trim(), id = 'ti' + sc.toLowerCase(); return row(sc, x.name + ', code ' + x.pass, id, sendTo(x.mobile, `TI/${sc} नव संरक्षा\n${BASE + id}\n\nलॉगिन: आपका 10 अंकों का CUG नंबर\nकोड: ${x.pass} (सिर्फ पहली बार)\nकोड किसी और को न दें।`), `data-as="${esc(x.sec.split(',')[0].trim())}" data-who="${esc(x.name)}"`); }).join('')) : '')
       + card('Station links', 'The link opens the form directly, with no login.', l.length ? l.map(x => { const id = 'ss' + x.code.toLowerCase(); return row(x.code, x.sec + ' section', id, sendTo(x.mobile, `${x.code} नव संरक्षा रिपोर्ट\n${BASE + id}\n\nरोज़ सुबह ${D.cutoff} बजे से पहले इसी लिंक से भरें। लिंक सेव कर लें।`), `data-fill="${esc(x.code)}"`); }).join('') : none('Loading…'));
     }
   };
@@ -727,13 +748,13 @@ const NS = {
   }
   const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
   const pin = (t, h, n, two) => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px">${two ? '<label for="code">अपना 6 अंकों का कोड डालें / Enter your 6-digit code<br><small>सिर्फ पहली बार, यह आपके WhatsApp संदेश में है। / First time only. It is in your WhatsApp message.</small></label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px">' : ''}<button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
-  const TIQ = 'अपना 10 अंकों का CUG नंबर डालें / Enter your 10-digit CUG number', TIH = () => 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha';
+  const TIQ = 'अपना 10 अंकों का मोबाइल नंबर डालें / Enter your 10-digit mobile number', TIH = () => ID[0] === 'd' ? 'Divisional TI Nav Sanraksha' : 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha';
   async function start() {
     if (BOOT.api && !auth.k && !ID) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
     if (ID) {
       const kept = (mem.get(idKey()) || '').split(' '); auth.k = kept[0];
       try { const q = (sessionStorage.getItem('ns1:p') || '').split(' '); if (auth.k && q[0] === auth.k) auth.p = q[1] || ''; } catch (e) { auth.p = ''; }
-      if (ID.slice(0, 2) === 'ti') { if (auth.k && auth.p) return board(); return pin(TIQ, TIH(), '', !auth.k); }
+      if (/^d?ti/.test(ID)) { if (auth.k && auth.p) return board(); return pin(TIQ, TIH(), '', !auth.k); }
     }
     const k = known(); if (k) return openForm(k.code, false, '', k);
     const role = !BOOT.api ? '' : LINK.get('r') === 'TI' ? 'TI' : (mem.get('ns1:r') || '').split(' ')[0] === auth.k.slice(0, 10) ? mem.get('ns1:r').split(' ')[1] : '';
@@ -758,7 +779,7 @@ const NS = {
       return;
     }
     if ('retry' in d) start(); if (!B || !D) return;
-    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { e.target.closest('button').disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) return toast(r.err); B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
+    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { e.target.closest('button').disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) return toast(r.err); B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pp) { B.pp = d.pp; B.more = 0; view(true); } else if ('own' in d) { B.own = B.own === d.own ? '' : d.own; if (B.own) B.pp = B.own[0]; B.more = 0; view(true); } else if (d.mine) { B.own = 'd|' + d.mine.replace(/\s/g, ''); B.pp = 'd'; go('pend'); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
     else if (d.as) go('today', { as: d.as, who: d.who, sec: d.as, ssec: d.as, stn: '', date: D.last, pts: 'day' }); else if ('unas' in d) go('links', { as: '', who: '', sec: '', ssec: '', stn: '' });
     else if (d.fill) { const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
@@ -782,7 +803,7 @@ const NS = {
   app.addEventListener('submit', async e => {
     e.preventDefault(); const d = e.target.dataset;
     if ('pin' in d) {
-      const v = $('#pin').value.trim(); if (!v) return; const ti = ID.slice(0, 2) === 'ti', kept = (mem.get(idKey()) || '').split(' ');
+      const v = $('#pin').value.trim(); if (!v) return; const ti = /^d?ti/.test(ID), kept = (mem.get(idKey()) || '').split(' ');
       if (!ti) { auth.p = v; return board(); } if (kept[0] && kept[1] === sum(v)) { auth.k = kept[0]; auth.p = v; return board(); }
       if (!$('#code')) { pin(TIQ, TIH(), '', true); $('#pin').value = v; $('#code').focus(); return; }
       const bt = e.target.querySelector('button'); bt.disabled = true; bt.textContent = 'खुल रहा है… / Opening…';
