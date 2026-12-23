@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .f{background:var(--soft);min-height:100vh}.q{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-top:14px;scroll-margin-top:84px}.q h2{font-size:20px;line-height:1.45;font-weight:600;text-wrap:pretty}.q .dt{color:var(--link);font-weight:800;white-space:nowrap}.q .en{color:var(--dim);font-size:15px;margin-top:6px}
 .tp{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;margin-bottom:10px;padding-right:62px}.f .note{background:var(--bg);border:1px solid var(--line)}.tp i{font-style:normal;font-weight:800;width:28px;height:28px;border-radius:8px;background:var(--main);color:var(--on);display:grid;place-items:center}.tp b{font-weight:800}.tp em{font-style:normal;font-weight:600;font-size:14px;color:var(--green);position:absolute;right:0;top:3px;visibility:hidden}.ok .tp em{visibility:visible}.ok .tp i{background:#17693a}
 .pbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}.pbar p{display:flex;justify-content:space-between;gap:12px;font-size:15px}.pbar span{color:var(--dim)}.seg9{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:7px}.seg9 i{height:6px;border-radius:3px;background:var(--line)}.seg9 .on{background:var(--ok)}
-.rv{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.rv i{font-style:normal;font-weight:800;width:28px;height:28px;border-radius:8px;background:#17693a;color:#fff;display:grid;place-items:center}.rv.at i{background:#a34a00}.rv p{overflow-wrap:anywhere}.rv button{padding:6px 12px;font-size:15px}.mt{margin-top:14px}.fine{color:var(--green);font-weight:600}.f .wag,.done .wag{background:#0f6b3f;border-color:#0f6b3f;color:#fff;width:100%;min-height:54px}
+.due{background:var(--soft);border-radius:10px;padding:12px;margin-top:12px}.due .nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0}.due .fine button{padding:4px 10px;min-height:38px;font-size:14px}.rv{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.rv i{font-style:normal;font-weight:800;width:28px;height:28px;border-radius:8px;background:#17693a;color:#fff;display:grid;place-items:center}.rv.at i{background:#a34a00}.rv p{overflow-wrap:anywhere}.rv button{padding:6px 12px;font-size:15px}.mt{margin-top:14px}.fine{color:var(--green);font-weight:600}.f .wag,.done .wag{background:#0f6b3f;border-color:#0f6b3f;color:#fff;width:100%;min-height:54px}
 .send.two{display:grid;grid-template-columns:1fr 2fr;gap:10px}.pick.chk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hid{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0;border:0}.chk button{min-height:48px;padding:6px}.f>main{padding-bottom:0}.f .band .lab small{color:#d5e1f7}
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yn button{min-height:54px;font-size:18px}.yn .on,.pick .on{background:var(--main);border-color:var(--main);color:var(--on)}
 .row{align-items:end;background:var(--soft);border-radius:10px;padding:14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.row .w{grid-column:1/-1}.row label,.lab{display:block;font-size:15px;font-weight:600}.row label small{font-weight:400}
@@ -82,6 +82,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .job{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--grid)}.job:last-child{border:0}.job>i{font-style:normal;font-weight:700;width:28px;height:28px;border-radius:8px;background:#1f63b8;color:#fff;display:grid;place-items:center}.job.ok>i{background:#16805a}.job .chips{margin-top:8px}
 .aw{padding:12px 0;border-bottom:1px solid var(--grid)}.aw:last-child{border:0}.awh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}.two{display:flex;flex-wrap:wrap;gap:8px}
 .asb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sf);border:1px solid var(--edge2);border-radius:12px;padding:10px 16px}
+.nfind{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.nfind .inp{flex:1 1 200px}.nmr{border-bottom:1px solid var(--grid);padding:4px 0}.nmr summary{cursor:pointer;padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 16px;align-items:center;list-style:none}.nmr summary::-webkit-details-marker{display:none}.nmr .nh b{font-size:15px}.nt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.nmr[open]{background:var(--sf2);border-radius:10px;padding:4px 12px 12px}.nmr .stg{display:block;font-size:13px}@media(max-width:560px){.nmr summary{grid-template-columns:minmax(0,1fr)}}
 .ht td span{display:inline-block;min-width:44px;padding:4px 8px;border-radius:6px;font-variant-numeric:tabular-nums}.bd .ht th.r{white-space:normal;min-width:78px}.ht td .lnk{padding:0}.ht .strip{display:inline-flex;vertical-align:middle;padding:0;min-width:0}
 .nine{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.1fr);gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid);font-size:13px}.nine:last-child{border:0}.nine i{font-style:normal;font-weight:700;font-size:12px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff}.nine .yes{background:#16805a}.nine .no{background:#c03434}.nine .n{background:#2a6fc4}.nine b{font-weight:600}.nine span{color:var(--ink2);text-align:right}
 .asp{margin:0}.bd .asp button{min-height:40px;font-size:13px;padding:6px 16px;background:var(--sf)}.bd .asp .on{background:#1f63b8}
@@ -114,13 +115,13 @@ const NS = {
   dailyRegister(code, date) { let h = 7; for (const c of code + date) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NS.REGISTERS[h % NS.REGISTERS.length]; },
   blank(counters) {
     const v = {}; counters.forEach(c => v[c] = '');
-    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '' }, photoWhy: '' };
+    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, sm: '', detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] }, photoWhy: '' };
   },
   ROWS: {
-    q1: { s: ['gear', 'type', 'from', 'to', 'tn', 'tm', 'trains', 'remarks', 'authNo'], b: ['fixed', 'auth', 'authOk'] },
+    q1: { s: ['gear', 'type', 'from', 'to', 'tn', 'tm', 'trains', 'remarks', 'authNo', 'authSm'], b: ['fixed', 'auth', 'authOk'] },
     q2: { s: ['reg', 'page', 'sm', 'shift', 'detail'], b: [] },
-    q6: { s: ['type', 'dept', 'loc', 'adj', 'from', 'to', 'burst', 'reason', 'how', 'authNo'], b: ['machine', 'authOk'] },
-    q8: { s: ['from', 'to', 'purpose', 'detail', 'by'], b: ['doc'] }
+    q6: { s: ['type', 'dept', 'loc', 'adj', 'from', 'to', 'burst', 'reason', 'how', 'authNo', 'authSm'], b: ['machine', 'authOk'] },
+    q8: { s: ['from', 'to', 'purpose', 'detail', 'by', 'sm'], b: ['doc'] }
   },
   /* Keeps only known fields, as short text, numbers or yes/no. */
   clean(r, counters) {
@@ -137,11 +138,13 @@ const NS = {
     o.q6.rows.forEach(x => { x.burst = num(x.burst); x.adj = x.adj.toUpperCase(); });
     const g = k => r[k] || {};
     o.q3 = { ok: b(g('q3').ok), page: s(g('q3').page, 40), sm: s(g('q3').sm, 60), detail: s(g('q3').detail) };
-    o.q4 = { n: num(g('q4').n), ok: b(g('q4').ok), detail: s(g('q4').detail) };
+    o.q4 = { n: num(g('q4').n), ok: b(g('q4').ok), sm: s(g('q4').sm, 60), detail: s(g('q4').detail) };
     counters.forEach(c => { const v = s((g('q5').vals || {})[c]).toUpperCase(); o.q5.vals[c] = v === 'NA' ? 'NA' : num(v); });
     o.q5.why = s(g('q5').why); o.q5.whyD = s(g('q5').whyD);
     o.q7 = { y: b(g('q7').y), type: s(g('q7').type, 60), time: s(g('q7').time, 5), train: s(g('q7').train, 60), detail: s(g('q7').detail, 600) };
-    o.q9 = { y: b(g('q9').y), pme: num(g('q9').pme), ref: num(g('q9').ref), camp: num(g('q9').camp), detail: s(g('q9').detail) };
+    o.q9 = { y: b(g('q9').y), pme: num(g('q9').pme), ref: num(g('q9').ref), camp: num(g('q9').camp), detail: s(g('q9').detail), pmeL: [], refL: [], campL: [] };
+    if (o.q9.y) ['pme', 'ref', 'camp'].forEach(k => { const l = g('q9')[k + 'L']; o.q9[k + 'L'] = Array.isArray(l) ? l.map(x => s(x, 60)).filter(Boolean).slice(0, 60) : []; });
+    if (['pme', 'ref', 'camp'].some(k => Array.isArray(g('q9')[k + 'L']) && !o.q9.detail)) ['pme', 'ref', 'camp'].forEach(k => { o.q9[k] = o.q9[k + 'L'].length ? String(o.q9[k + 'L'].length) : ''; });
     return o;
   },
   prevCounters(hist, date) { return (hist || []).filter(h => h.d < date).sort((a, b) => a.d < b.d ? 1 : -1); },
@@ -187,7 +190,11 @@ const NS = {
     });
     if (d.q7.y === null) add(7, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d.q7.y && (!d.q7.type || NS.mins(d.q7.time) === null || !d.q7.detail)) add(7, 'घटना का प्रकार, समय और विवरण भरें', 'Fill type, time and details');
     rowsNeeded(8); d.q8.rows.forEach(r => { if (NS.dur(r.from, r.to) === null || !r.by || !r.purpose || (r.purpose === 'Other' && !r.detail) || r.doc === null) add(8, 'समय, किसने खोला, कारण और रजिस्टर एंट्री भरें', 'Fill times, opened by, reason and register entry'); });
-    if (d.q9.y === null) add(9, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d.q9.y && !(+d.q9.pme + +d.q9.ref + +d.q9.camp)) add(9, 'संख्या भरें', 'Fill the numbers');
+    if (d.q9.y === null) add(9, 'हाँ या नहीं चुनें', 'Choose Yes or No'); else if (d.q9.y && !(+d.q9.pme + +d.q9.ref + +d.q9.camp)) add(9, 'जिस स्टाफ का ड्यू है, उसका नाम लिखें', 'Write the name of each staff who is due');
+    if (d.q4.ok === false && !d.q4.sm) add(4, 'संबंधित SM का नाम लिखें', 'Write the name of the SM concerned');
+    if (d.q1.rows.some(r => r.auth && r.authOk === false && !r.authSm)) add(1, 'अथॉरिटी बनाने वाले का नाम लिखें', 'Write who prepared the authority');
+    if (d.q6.rows.some(r => r.how === 'Authority' && r.authOk === false && !r.authSm)) add(6, 'अथॉरिटी बनाने वाले का नाम लिखें', 'Write who prepared the authority');
+    if (d.q8.rows.some(r => r.doc === false && !r.sm)) add(8, 'ड्यूटी वाले SM का नाम लिखें', 'Write the name of the SM on duty');
     return e;
   },
   /* Points the TI must look at. sev 3 = act today, 2 = check, 1 = verify when convenient. */
@@ -195,7 +202,7 @@ const NS = {
     const f = [], add = (k, sev, q, t) => f.push({ k, sev, q, t });
     d.q1.rows.forEach((r, i) => {
       const g = r.gear || 'Gear not named', m = NS.dur(r.from, r.to);
-      if (r.auth && r.authOk === false) add('q1.' + i + '.a', 3, 1, g + ': authority not correctly prepared');
+      if (r.auth && r.authOk === false) add('q1.' + i + '.a', 3, 1, g + ': authority not correctly prepared' + (r.authSm ? ', SM ' + r.authSm : ''));
       if (m === null && r.from) add('q1.' + i + '.o', 3, 1, g + ': failure not rectified by 24:00');
       if (!r.gear || !r.remarks || r.auth === null) add('q1.' + i + '.i', 2, 1, g + ': failure details incomplete' + (!r.remarks ? ', no S&T remarks' : '') + (r.auth === null ? ', authority not stated' : ''));
       else if (r.auth) add('q1.' + i + '.v', 1, 1, g + ': authority issued during failure, verify');
@@ -204,7 +211,7 @@ const NS = {
     if (d.q3.ok === false) add('q3', 3, 3, 'Private Number Book not filled properly: ' + [d.q3.sm && 'SM ' + d.q3.sm, d.q3.page && 'page ' + d.q3.page, d.q3.detail].filter(Boolean).join(', '));
     if (d.q3.ok === null) add('q3.n', 2, 3, 'Private Number Book: question not answered');
     if (d.q4.n === '') add('q4.n', 2, 4, 'Number of shunting orders not given');
-    if (+d.q4.n > 0 && d.q4.ok === false) add('q4', 3, 4, 'Shunting orders not filled properly: ' + d.q4.detail);
+    if (+d.q4.n > 0 && d.q4.ok === false) add('q4', 3, 4, 'Shunting orders not filled properly: ' + (d.q4.sm ? 'SM ' + d.q4.sm + ', ' : '') + d.q4.detail);
     const cc = NS.counterCheck(d.q5.vals, hist, date);
     Object.keys(cc).forEach(c => {
       const x = cc[c];
@@ -213,12 +220,12 @@ const NS = {
     });
     d.q6.rows.forEach((r, i) => {
       const w = 'Block ' + (r.loc || '(place not given)');
-      if (r.machine && r.how === 'Authority' && r.authOk === false) add('q6.' + i + '.a', 3, 6, w + ': machine/tower wagon authority not correct');
+      if (r.machine && r.how === 'Authority' && r.authOk === false) add('q6.' + i + '.a', 3, 6, w + ': machine/tower wagon authority not correct' + (r.authSm ? ', SM ' + r.authSm : ''));
       if (!r.reason || !r.loc || !r.from || r.machine === null) add('q6.' + i + '.i', 2, 6, w + ': ' + [!r.from && 'time', !r.reason && 'reason', r.machine === null && 'machine movement'].filter(Boolean).join(', ') + ' not given');
     });
     if (d.q7.y) add('q7', 2, 7, 'Abnormality: ' + NS.abn(d.q7));
     d.q8.rows.forEach((r, i) => {
-      if (r.doc === false) add('q8.' + i, 3, 8, 'Relay room opened ' + r.from + '-' + r.to + ' without entry in TSR and relay room register');
+      if (r.doc === false) add('q8.' + i, 3, 8, 'Relay room opened ' + r.from + '-' + r.to + ' without entry in TSR and relay room register' + (r.sm ? ', SM ' + r.sm : ''));
       if (!r.purpose) add('q8.' + i + '.i', 2, 8, 'Relay room opened ' + r.from + '-' + r.to + ', reason not given');
     });
     if (reg && !hasPhoto) add('photo', 1, 10, 'No photo of ' + reg + (d.photoWhy ? ': ' + d.photoWhy : ''));
@@ -227,6 +234,31 @@ const NS = {
   why(d) { return d.q5.why === 'Other' ? d.q5.whyD : d.q5.why + (d.q5.whyD ? ': ' + d.q5.whyD : ''); },
   isNil(d) { return !d.q1.y && !d.q2.y && d.q3.ok !== false && d.q4.ok !== false && !d.q6.y && !d.q7.y && !d.q8.y; },
   burst(d) { return d.q6.rows.reduce((a, r) => a + (+r.burst || 0), 0); },
+  /* ---- Names: every staff name that comes up in a report, with the reason ---- */
+  KIND: { cut: 'Cutting or overwriting', pn: 'Private Number Book', sh: 'Shunting order', auth: 'Authority', relay: 'Relay room entry', pme: 'PME due', ref: 'Refresher due', camp: 'Safety camp due', due: 'PME, refresher or camp due' },
+  DUE: ['pme', 'ref', 'camp', 'due'],
+  nameKey(n) { let t = String(n).toLowerCase().trim(), u; do { u = t; t = t.replace(/^(shri|sri|sh|smt|mr|mrs|ms|sm|ss|श्री|श्रीमती)[.\s]+/, ''); } while (t !== u); return t.replace(/[\s.]+/g, ''); },
+  names(d) {
+    const o = [], add = (n, w, t, k) => String(n || '').split(/\s*[,;/&]\s*/).forEach(x => { if (x && x !== '*' && NS.nameKey(x)) o.push({ n: x, w, t, k: k || '' }); });
+    d.q2.rows.forEach((r, i) => add(r.sm, 'cut', [r.reg, r.page && 'page ' + r.page, r.shift && r.shift + ' shift', r.detail].filter(Boolean).join(', '), 'q2.' + i));
+    if (d.q3.ok === false) add(d.q3.sm, 'pn', [d.q3.page && 'page ' + d.q3.page, d.q3.detail].filter(Boolean).join(', '), 'q3');
+    if (d.q4.ok === false) add(d.q4.sm, 'sh', d.q4.detail, 'q4');
+    d.q1.rows.forEach((r, i) => { if (r.auth && r.authOk === false) add(r.authSm, 'auth', 'Not correct, ' + [r.authNo, 'failure of ' + r.gear].filter(Boolean).join(', '), 'q1.' + i + '.a'); });
+    d.q6.rows.forEach((r, i) => { if (r.how === 'Authority' && r.authOk === false) add(r.authSm, 'auth', 'Not correct, ' + [r.authNo, 'machine in block at ' + r.loc].filter(Boolean).join(', '), 'q6.' + i + '.a'); });
+    d.q8.rows.forEach((r, i) => { if (r.doc === false) add(r.sm, 'relay', 'Opened ' + r.from + ' to ' + r.to + ' without entry', 'q8.' + i); });
+    return o.concat(NS.dues(d.q9));
+  },
+  dues(q) {
+    const o = []; if (!q || !q.y) return o; const add = (n, w) => { if (n && n !== '*' && NS.nameKey(n)) o.push({ n, w, t: '', k: '' }); };
+    ['pme', 'ref', 'camp'].forEach(k => (q[k + 'L'] || []).forEach(n => add(n, k)));
+    if (!o.length && q.detail) q.detail.split(/\s*[,;/&]\s*/).forEach(n => add(n, 'due')); return o;
+  },
+  /* Lines for the permanent Names sheet. Dues are written only when a name is added or cleared. */
+  nameRows(d, before, again) {
+    const now = NS.dues(d.q9), was = NS.dues(before), key = x => x.w + '|' + NS.nameKey(x.n), a = {}, b = {}; now.forEach(x => a[key(x)] = 1); was.forEach(x => b[key(x)] = 1);
+    const o = NS.names(d).filter(x => NS.DUE.indexOf(x.w) < 0).concat(now.filter(x => !b[key(x)]), was.filter(x => !a[key(x)]).map(x => ({ n: x.n, w: x.w, t: 'Cleared', k: 'x' })));
+    return !o.length && again ? [{ n: '-', w: 'none', t: '', k: '' }] : o;
+  },
   staffDue(d) { return (+d.q9.pme || 0) + (+d.q9.ref || 0) + (+d.q9.camp || 0); },
   /* Blocks shared with a neighbouring station whose own report shows no matching time. */
   mismatches(reps) {
@@ -266,7 +298,7 @@ const NS = {
     };
   },
   /* Short form for sending many days at once: anything that equals an ordinary NIL day is left out. */
-  NORMAL: { q1: { y: false, rows: [] }, q2: { y: false, rows: [], chk: '' }, q3: { ok: true, page: '', sm: '', detail: '' }, q4: { n: '0', ok: null, detail: '' }, q6: { y: false, rows: [] }, q7: { y: false, type: '', time: '', train: '', detail: '' }, q8: { y: false, rows: [] }, q9: { y: false, pme: '', ref: '', camp: '', detail: '' } },
+  NORMAL: { q1: { y: false, rows: [] }, q2: { y: false, rows: [], chk: '' }, q3: { ok: true, page: '', sm: '', detail: '' }, q4: { n: '0', ok: null, sm: '', detail: '' }, q6: { y: false, rows: [] }, q7: { y: false, type: '', time: '', train: '', detail: '' }, q8: { y: false, rows: [] }, q9: { y: false, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] } },
   pack(r) { const x = {}, k = !r.d.q2.y && r.d.q2.chk; if (k) x.k = k; Object.keys(NS.NORMAL).forEach(q => { if (q === 'q2' && k) return; if (JSON.stringify(r.d[q]) !== JSON.stringify(NS.NORMAL[q])) x[q] = r.d[q]; }); return [r.code, r.date, r.at, r.ontime ? 1 : 0, r.by, r.role === 'SS' ? '' : r.role, r.photo ? 1 : 0, r.d.q5.vals, NS.why(r.d), x, r.flags]; },
   unpack(a, sec) { const d = Object.assign({}, NS.NORMAL, a[9]); if (d.k) { d.q2 = { y: false, rows: [], chk: d.k }; delete d.k; } d.q5 = { vals: a[7], why: a[8] }; return { code: a[0], sec, date: a[1], at: a[2], ontime: !!a[3], by: a[4], role: a[5] || 'SS', photo: a[6], d, flags: a[10] }; },
   /* One entry point for every request. db is Google Sheets on the server. */
@@ -278,24 +310,28 @@ const NS = {
     const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => user.role === 'DTI' || user.role === 'VIEW' || user.secs.indexOf(s.sec) >= 0);
     if (action === 'hello') return { role: user.role, name: user.name, code: user.code || '' };
     const lastDay = NS.addDays(today, -1);
-    if (user.role === 'VIEW' && action !== 'all' && action !== 'photo') return { err: 'This login is for viewing only' };
+    if (user.role === 'VIEW' && action !== 'all' && action !== 'photo' && action !== 'names') return { err: 'This login is for viewing only' };
     if (action === 'load' || action === 'submit') {
       const s = scope.filter(x => x.code === (user.role === 'SS' ? user.code : p.code))[0]; if (!s) return { err: 'Station not in your section' };
       const oldest = [NS.addDays(today, -2), cfg.start].sort()[1]; /* the last 2 days can be filled, by SS or TI */
       if (action === 'load') {
         const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
         /* Station links are open to anyone who knows them, so no staff names go out with them. */
-        const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/([:,]) SM [^,]+,?/, '$1') }) : a;
+        const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }, ...['pmeL', 'refL', 'campL'].map(k => ({ [k]: (h.s[k] || []).map(() => '*') }))) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/([:,]) SM [^,]+,?/, '$1').replace(/,\s*$/, '') }) : a;
         return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).slice(-3).reverse().map(plain), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
       }
       const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
-      const d = NS.clean(p.data, s.counters), bad = NS.validate(d, s.hist, date); if (bad.length) return { invalid: bad };
+      const d = NS.clean(p.data, s.counters), before = (NS.prevCounters(s.hist, date)[0] || {}).s;
+      /* '*' stands for a name already on record, which an open station link does not show. */
+      ['pme', 'ref', 'camp'].forEach(k => { const l = d.q9[k + 'L']; if (l.indexOf('*') >= 0) { d.q9[k + 'L'] = ((before || {})[k + 'L'] || []).concat(l.filter(x => x !== '*')); d.q9[k] = String(d.q9[k + 'L'].length || ''); } });
+      const bad = NS.validate(d, s.hist, date); if (bad.length) return { invalid: bad };
       if (JSON.stringify(d).length > 30000) return { err: 'विवरण छोटा करें / Please shorten the details' };
       const reg = NS.dailyRegister(s.code, date), photo = p.photo ? db.savePhoto(s.code, date, p.photo) : '';
       const fl = NS.flags(d, s.hist, date, !!photo, reg), due = NS.addDays(date, 1), now = db.now();
       const ontime = now.slice(0, 10) < due || (now.slice(0, 10) === due && now.slice(11, 16) <= cfg.cutoff);
       db.saveReport({ at: now, date, code: s.code, name: s.name, sec: s.sec, by: d.name, role: user.role === 'SS' ? 'SS' : user.role + ' for SS', ontime, photo, flags: fl, d });
-      db.saveHist(s.code, s.hist.filter(h => h.d !== date).concat({ d: date, v: d.q5.vals, s: d.q9 }).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15).map((h, i) => i > 1 ? { d: h.d, v: h.v } : h));
+      db.saveHist(s.code, s.hist.filter(h => h.d !== date).concat({ d: date, v: d.q5.vals, s: d.q9 }).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15).map((h, i) => i > 3 ? { d: h.d, v: h.v } : h));
+      db.saveNames(NS.nameRows(d, before, s.hist.some(h => h.d === date)).map(x => [now, date, s.code, s.sec, x.n, x.w, x.t, x.k]));
       return { ok: 1, at: now, ontime, flags: fl, photo: !!photo };
     }
     if (user.role === 'SS') return { err: 'Not allowed' };
@@ -304,6 +340,8 @@ const NS = {
       const days = +p.days === 90 ? 90 : 8, from = [NS.addDays(today, -days), cfg.start].sort()[1];
       return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
     }
+    /* Record older than the 90 days that the dashboard already holds. A corrected report replaces its earlier lines. */
+    if (action === 'names') { const lim = NS.addDays(today, -90), all2 = db.names().filter(x => secs[x[3]]), top = {}; all2.forEach(x => { const k = x[2] + '|' + x[1]; if (!top[k] || x[0] > top[k]) top[k] = x[0]; }); return { rows: all2.filter(x => x[1] < lim && x[5] !== 'none' && x[0] === top[x[2] + '|' + x[1]]).map(x => x.slice(1)) }; }
     if (action === 'close') {
       const m = String(p.id || '').split('|'), remark = String(p.remark || '').replace(/\s+/g, ' ').trim().slice(0, 300), s = scope.filter(x => x.code === m[0])[0];
       if (!s || !NS.isDate(m[1])) return { err: 'Point not found' }; if (remark.length < 5) return { err: 'Write what was checked or done' };
@@ -352,11 +390,15 @@ const NS = {
   const pick = (p, hi, en, opts) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span><div class="pick">${opts.map(o => `<button type="button" data-set="${p}" data-v="${esc(o[0])}" aria-pressed="${get(p) === o[0]}" class="${get(p) === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div></div>`;
   const yn2 = (p, hi, en) => `<div class="w"><span class="lab">${hi} <small>${en}</small></span>${YN(p, get(p))}</div>`;
   const ROW = {
-    q1: i => { const p = `q1.rows.${i}.`; return pick(p + 'type', 'क्या खराब हुआ?', 'What failed?', [['Signal', 'सिग्नल'], ['Track / axle counter', 'ट्रैक / एक्सल काउंटर'], ['Point', 'पॉइंट'], ['Block', 'ब्लॉक यंत्र'], ['LC gate', 'गेट'], ['Other', 'अन्य']]) + inp(p + 'gear', 'गियर का नंबर', 'Gear number', { h: 'Signal 136' }) + inp(p + 'from', 'कितने बजे खराब हुआ?', 'Failed at', { t: 'time' }) + yn2(p + 'fixed', 'क्या रात 24:00 बजे तक ठीक हो गया?', 'Put right by 24:00?') + (get(p + 'fixed') ? inp(p + 'to', 'कितने बजे ठीक हुआ?', 'Put right at', { t: 'time' }) + inp(p + 'remarks', 'S&T ने क्या लिखा?', 'S&T remarks') : '') + inp(p + 'tn', 'कितनी गाड़ियाँ रुकीं?', 'Trains detained, 0 if none', { n: 1 }) + inp(p + 'tm', 'कुल कितने मिनट रुकीं?', 'Total minutes', { n: 1 }) + inp(p + 'trains', 'गाड़ी नंबर', 'Train numbers, if any', { w: 1 }) + yn2(p + 'auth', 'क्या फेलियर के दौरान कोई अथॉरिटी दी गई?', 'Was any authority issued?') + (get(p + 'auth') ? inp(p + 'authNo', 'कौन सा फॉर्म और नंबर?', 'Form and number', { w: 1 }) + yn2(p + 'authOk', 'क्या अथॉरिटी सही भरी और सौंपी गई?', 'Correctly filled and handed over?') : ''); },
-    q2: i => { const p = `q2.rows.${i}.`; return pick(p + 'reg', 'किस रजिस्टर में मिला?', 'In which register?', NS.REGS.map(x => [x[1], x[2]]).concat([['Other', 'अन्य']])) + inp(p + 'page', 'पेज नंबर', 'Page number') + inp(p + 'sm', 'संबंधित SM का नाम', 'SM concerned') + pick(p + 'shift', 'किस शिफ्ट में?', 'In which shift?', [['Morning', 'सुबह'], ['Evening', 'शाम'], ['Night', 'रात']]) + inp(p + 'detail', 'क्या मिला?', 'What was found?', { w: 1 }); },
-    q6: i => { const p = `q6.rows.${i}.`; return pick(p + 'type', 'कौन सा ब्लॉक?', 'Which block?', [['Traffic', 'ट्रैफिक'], ['Power', 'पावर'], ['Both', 'दोनों']]) + pick(p + 'dept', 'किस विभाग ने लिया?', 'Taken by which department?', [['Engineering', 'इंजीनियरिंग'], ['S&T', 'S&T'], ['OHE', 'OHE'], ['Other', 'अन्य']]) + inp(p + 'loc', 'किस जगह / लाइन पर?', 'Place and line', { w: 1 }) + inp(p + 'adj', 'दूसरे स्टेशन का कोड, अगर ब्लॉक दो स्टेशनों के बीच था', 'Other station, if between two stations', { w: 1, l: 'near' }) + inp(p + 'from', 'कितने बजे शुरू हुआ?', 'Started at', { t: 'time' }) + inp(p + 'to', 'कितने बजे खत्म हुआ?', 'Finished at', { t: 'time' }) + inp(p + 'reason', 'क्या काम हुआ?', 'What work was done?', { w: 1 }) + yn2(p + 'machine', 'क्या ब्लॉक में मशीन या टावर वैगन चली?', 'Did a machine or tower wagon move?') + (get(p + 'machine') ? pick(p + 'how', 'वह कैसे चली?', 'How did it move?', [['Signalled', 'सिग्नल पर'], ['Authority', 'अथॉरिटी पर']]) + (get(p + 'how') === 'Authority' ? inp(p + 'authNo', 'कौन सा फॉर्म और नंबर?', 'Form and number', { w: 1 }) + yn2(p + 'authOk', 'क्या अथॉरिटी सही थी?', 'Was the authority correct?') : '') : ''); },
-    q8: i => { const p = `q8.rows.${i}.`; return inp(p + 'from', 'कितने बजे खुला?', 'Opened at', { t: 'time' }) + inp(p + 'to', 'कितने बजे बंद हुआ?', 'Closed at', { t: 'time' }) + pick(p + 'by', 'किसके लिए खोला गया?', 'Opened for whom?', [['S&T staff', 'S&T स्टाफ'], ['Officer or inspector', 'अधिकारी / निरीक्षक'], ['Contractor staff', 'ठेकेदार का स्टाफ'], ['Other', 'अन्य']]) + pick(p + 'purpose', 'किस काम के लिए?', 'For what work?', [['Failure', 'फेलियर'], ['Maintenance', 'मेंटेनेंस'], ['Testing', 'टेस्टिंग'], ['Data logger', 'डेटा लॉगर'], ['Inspection', 'निरीक्षण'], ['Other', 'अन्य']]) + inp(p + 'detail', 'विवरण', get(p + 'purpose') === 'Other' ? 'Details' : 'Details, if any', { w: 1 }) + yn2(p + 'doc', 'क्या TSR और रिले रूम रजिस्टर, दोनों में एंट्री है?', 'Entered in both TSR and relay room register?'); }
+    q1: i => { const p = `q1.rows.${i}.`; return pick(p + 'type', 'क्या खराब हुआ?', 'What failed?', [['Signal', 'सिग्नल'], ['Track / axle counter', 'ट्रैक / एक्सल काउंटर'], ['Point', 'पॉइंट'], ['Block', 'ब्लॉक यंत्र'], ['LC gate', 'गेट'], ['Other', 'अन्य']]) + inp(p + 'gear', 'गियर का नंबर', 'Gear number', { h: 'Signal 136' }) + inp(p + 'from', 'कितने बजे खराब हुआ?', 'Failed at', { t: 'time' }) + yn2(p + 'fixed', 'क्या रात 24:00 बजे तक ठीक हो गया?', 'Put right by 24:00?') + (get(p + 'fixed') ? inp(p + 'to', 'कितने बजे ठीक हुआ?', 'Put right at', { t: 'time' }) + inp(p + 'remarks', 'S&T ने क्या लिखा?', 'S&T remarks') : '') + inp(p + 'tn', 'कितनी गाड़ियाँ रुकीं?', 'Trains detained, 0 if none', { n: 1 }) + inp(p + 'tm', 'कुल कितने मिनट रुकीं?', 'Total minutes', { n: 1 }) + inp(p + 'trains', 'गाड़ी नंबर', 'Train numbers, if any', { w: 1 }) + yn2(p + 'auth', 'क्या फेलियर के दौरान कोई अथॉरिटी दी गई?', 'Was any authority issued?') + (get(p + 'auth') ? inp(p + 'authNo', 'कौन सा फॉर्म और नंबर?', 'Form and number', { w: 1 }) + yn2(p + 'authOk', 'क्या अथॉरिटी सही भरी और सौंपी गई?', 'Correctly filled and handed over?') + (get(p + 'authOk') === false ? smIn(p + 'authSm', 'अथॉरिटी किसने बनाई?', 'Name of the SM who prepared it') : '') : ''); },
+    q2: i => { const p = `q2.rows.${i}.`; return pick(p + 'reg', 'किस रजिस्टर में मिला?', 'In which register?', NS.REGS.map(x => [x[1], x[2]]).concat([['Other', 'अन्य']])) + inp(p + 'page', 'पेज नंबर', 'Page number') + inp(p + 'sm', 'संबंधित SM का नाम', 'SM concerned', { m: 60, l: 'nms' }) + pick(p + 'shift', 'किस शिफ्ट में?', 'In which shift?', [['Morning', 'सुबह'], ['Evening', 'शाम'], ['Night', 'रात']]) + inp(p + 'detail', 'क्या मिला?', 'What was found?', { w: 1 }); },
+    q6: i => { const p = `q6.rows.${i}.`; return pick(p + 'type', 'कौन सा ब्लॉक?', 'Which block?', [['Traffic', 'ट्रैफिक'], ['Power', 'पावर'], ['Both', 'दोनों']]) + pick(p + 'dept', 'किस विभाग ने लिया?', 'Taken by which department?', [['Engineering', 'इंजीनियरिंग'], ['S&T', 'S&T'], ['OHE', 'OHE'], ['Other', 'अन्य']]) + inp(p + 'loc', 'किस जगह / लाइन पर?', 'Place and line', { w: 1 }) + inp(p + 'adj', 'दूसरे स्टेशन का कोड, अगर ब्लॉक दो स्टेशनों के बीच था', 'Other station, if between two stations', { w: 1, l: 'near' }) + inp(p + 'from', 'कितने बजे शुरू हुआ?', 'Started at', { t: 'time' }) + inp(p + 'to', 'कितने बजे खत्म हुआ?', 'Finished at', { t: 'time' }) + inp(p + 'reason', 'क्या काम हुआ?', 'What work was done?', { w: 1 }) + yn2(p + 'machine', 'क्या ब्लॉक में मशीन या टावर वैगन चली?', 'Did a machine or tower wagon move?') + (get(p + 'machine') ? pick(p + 'how', 'वह कैसे चली?', 'How did it move?', [['Signalled', 'सिग्नल पर'], ['Authority', 'अथॉरिटी पर']]) + (get(p + 'how') === 'Authority' ? inp(p + 'authNo', 'कौन सा फॉर्म और नंबर?', 'Form and number', { w: 1 }) + yn2(p + 'authOk', 'क्या अथॉरिटी सही थी?', 'Was the authority correct?') + (get(p + 'authOk') === false ? smIn(p + 'authSm', 'अथॉरिटी किसने बनाई?', 'Name of the SM who prepared it') : '') : '') : ''); },
+    q8: i => { const p = `q8.rows.${i}.`; return inp(p + 'from', 'कितने बजे खुला?', 'Opened at', { t: 'time' }) + inp(p + 'to', 'कितने बजे बंद हुआ?', 'Closed at', { t: 'time' }) + pick(p + 'by', 'किसके लिए खोला गया?', 'Opened for whom?', [['S&T staff', 'S&T स्टाफ'], ['Officer or inspector', 'अधिकारी / निरीक्षक'], ['Contractor staff', 'ठेकेदार का स्टाफ'], ['Other', 'अन्य']]) + pick(p + 'purpose', 'किस काम के लिए?', 'For what work?', [['Failure', 'फेलियर'], ['Maintenance', 'मेंटेनेंस'], ['Testing', 'टेस्टिंग'], ['Data logger', 'डेटा लॉगर'], ['Inspection', 'निरीक्षण'], ['Other', 'अन्य']]) + inp(p + 'detail', 'विवरण', get(p + 'purpose') === 'Other' ? 'Details' : 'Details, if any', { w: 1 }) + yn2(p + 'doc', 'क्या TSR और रिले रूम रजिस्टर, दोनों में एंट्री है?', 'Entered in both TSR and relay room register?') + (get(p + 'doc') === false ? smIn(p + 'sm', 'उस समय ड्यूटी पर कौन SM था?', 'Name of the SM on duty') : ''); }
   };
+  /* Names typed before on this phone are offered again, so that one person is always spelt the same way. */
+  const nmKey = () => 'ns1:nm:' + F.st.code, known2 = () => { try { return JSON.parse(mem.get(nmKey()) || '[]'); } catch (e) { return []; } };
+  const smIn = (p, hi, en) => inp(p, hi, en, { m: 60, l: 'nms', w: 1 });
+  const dueQ = (k, hi, en) => { const l = F.d.q9[k + 'L'], st = l.filter(x => x === '*').length; if (!l.length) l.push(''); return `<div class="due"><p class="lab">${hi} <small>${en}</small></p>${st ? `<p class="fine">${st} नाम पहले से दर्ज हैं <button type="button" data-nmclr="${k}">हटाकर फिर लिखें / Write again</button></p>` : ''}${l.map((x, i) => x === '*' ? '' : `<div class="nm"><input id="f-q9-${k}L-${i}" data-in="q9.${k}L.${i}" value="${esc(x)}" list="nms" maxlength="60" placeholder="स्टाफ का नाम / Name" aria-label="${en}, name ${i + 1}" autocomplete="off">${l.length > 1 ? `<button type="button" data-nmdel="${k}.${i}" aria-label="Remove">✕</button>` : ''}</div>`).join('')}<button type="button" data-nmadd="${k}">+ एक और नाम / Add name</button></div>`; };
   const newRow = q => { const n = {}; NS.ROWS[q].s.forEach(k => n[k] = ''); NS.ROWS[q].b.forEach(k => n[k] = null); return n; };
   const rowsQ = q => F.d[q].y ? F.d[q].rows.map((r, i) => `<div class="row">${F.d[q].rows.length > 1 ? `<b class="w">${i + 1}.</b>` : ''}${ROW[q](i)}${F.d[q].rows.length > 1 ? `<button type="button" class="w" data-del="${q}.${i}">यह हटाएं / Remove this</button>` : ''}</div>`).join('') + (F.d[q].rows.length < 20 ? `<p style="margin-top:12px"><button type="button" data-add="${q}">+ एक और जोड़ें / Add another</button></p>` : '') : '';
   const listQ = q => YN(q + '.y', F.d[q].y) + rowsQ(q);
@@ -370,15 +412,15 @@ const NS = {
   const Q = d => { const hi = `दिनांक <b class="dt">${d}</b> को 00:00 से 24:00 बजे के बीच`, en = `On ${d}, between 00:00 and 24:00 hours,`; return [
     [`${hi} क्या SI-26 रजिस्टर में कोई सिग्नल, पॉइंट, ट्रैक, ब्लॉक या गेट फेलियर दर्ज हुआ?`, `${en} was any signal, point, track, block or gate failure recorded in the SI-26 register?`, () => listQ('q1')],
     [`दिनांक <b class="dt">${d}</b> की 00:00 से 24:00 बजे तक की एंट्री जाँचने पर क्या किसी रजिस्टर में कटिंग, ओवरराइटिंग या व्हाइटनर मिला?`, `On checking the entries of ${d}, 00:00 to 24:00 hours, was any cutting, overwriting or whitener found in any register?`, () => chks() + listQ('q2')],
-    [`दिनांक <b class="dt">${d}</b> की सभी शिफ्टों में क्या किसी SM की प्राइवेट नंबर बुक में कोई कमी मिली?`, `In all shifts of ${d}, was any deficiency found in the Private Number Book of any SM?`, () => YN('q3.ok', F.d.q3.ok, 1) + (F.d.q3.ok === false ? `<div class="row">${inp('q3.sm', 'संबंधित SM का नाम', 'SM concerned')}${inp('q3.page', 'पेज नंबर', 'Page number')}${inp('q3.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : '')],
+    [`दिनांक <b class="dt">${d}</b> की सभी शिफ्टों में क्या किसी SM की प्राइवेट नंबर बुक में कोई कमी मिली?`, `In all shifts of ${d}, was any deficiency found in the Private Number Book of any SM?`, () => YN('q3.ok', F.d.q3.ok, 1) + (F.d.q3.ok === false ? `<div class="row">${inp('q3.sm', 'संबंधित SM का नाम', 'SM concerned', { m: 60, l: 'nms' })}${inp('q3.page', 'पेज नंबर', 'Page number')}${inp('q3.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : '')],
     [`${hi} कुल कितने शंटिंग ऑर्डर बने, और क्या किसी में कोई कमी मिली?`, `${en} how many shunting orders were prepared, and was any deficiency found in them?`, () => `<div class="row">${inp('q4.n', 'कुल शंटिंग ऑर्डर', 'Total number. Write 0 if none.', { n: 1, w: 1 })}</div><div id="shunt">${shunt()}</div>`],
     [`दिनांक <b class="dt">${d}</b> की रात 24:00 बजे हर काउंटर की रीडिंग क्या थी?`, `What was the reading of each counter at 24:00 hours on ${d}?<br>पूरे 6 अंक लिखें, आगे के शून्य भी, जैसे 002187। Write all 6 digits, with zeros in front.`, () => F.st.counters.map(c => `<div class="cnt"><label for="c-${esc(c)}"><b>${esc(c)}</b></label><input id="c-${esc(c)}" data-cnt="${esc(c)}" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(F.d.q5.vals[c])}" autocomplete="off"><span data-note="${esc(c)}">${cntNote(c)}</span></div>`).join('') + `<div id="why">${why()}</div>`],
     [`${hi} क्या कोई ट्रैफिक या पावर ब्लॉक लिया गया?`, `${en} was any traffic or power block taken?`, () => listQ('q6')],
     [`${hi} क्या कोई असामान्य घटना हुई?`, `${en} did any abnormality or unusual occurrence take place?`, () => YN('q7.y', F.d.q7.y) + (F.d.q7.y ? `<div class="row">${pick('q7.type', 'क्या हुआ?', 'What happened?', [['Signal passed at ON', 'सिग्नल ON पर पार'], ['Derailment', 'डिरेलमेंट'], ['Hot axle or brake binding', 'हॉट एक्सल / ब्रेक बाइंडिंग'], ['Train parting', 'ट्रेन पार्टिंग'], ['Loco or rake failure', 'लोको / रेक फेलियर'], ['OHE failure', 'OHE फेलियर'], ['Run over', 'रन ओवर'], ['Other', 'अन्य']])}${inp('q7.time', 'कितने बजे?', 'At what time?', { t: 'time' })}${inp('q7.train', 'गाड़ी नंबर', 'Train number, if any', { m: 60 })}${inp('q7.detail', 'पूरा विवरण', 'Full details', { w: 1, m: 600 })}</div>` : '')],
     [`${hi} क्या रिले रूम खोला गया?`, `${en} was the relay room opened?`, () => listQ('q8')],
-    [`दिनांक <b class="dt">${d}</b> तक क्या किसी स्टाफ का PME, रिफ्रेशर कोर्स या सेफ्टी कैंप ड्यू है?`, `As on ${d}, is any staff due for PME, refresher course or safety camp?`, () => (F.pre ? '<p class="note">पिछली रिपोर्ट से भरा है। बदलाव हो तो सुधारें। <small>Filled from your last report. Correct it if anything has changed.</small></p>' : '') + YN('q9.y', F.d.q9.y) + (F.d.q9.y ? `<div class="row three">${inp('q9.pme', 'PME', 'Number', { n: 1 })}${inp('q9.ref', 'रिफ्रेशर', 'Number', { n: 1 })}${inp('q9.camp', 'सेफ्टी कैंप', 'Number', { n: 1 })}${inp('q9.detail', 'किन स्टाफ का?', 'Names', { w: 1 })}</div>` : '')]
+    [`दिनांक <b class="dt">${d}</b> तक क्या किसी स्टाफ का PME, रिफ्रेशर कोर्स या सेफ्टी कैंप ड्यू है?`, `As on ${d}, is any staff due for PME, refresher course or safety camp?`, () => (F.pre ? '<p class="note">पिछली रिपोर्ट से भरा है। बदलाव हो तो सुधारें। <small>Filled from your last report. Correct it if anything has changed.</small></p>' : '') + YN('q9.y', F.d.q9.y) + (F.d.q9.y ? `<p class="lab" style="margin-top:14px">हर स्टाफ का नाम अलग लिखें। जो ड्यू नहीं है, उसे खाली छोड़ें। <small>Write each name separately. Leave a part empty if nobody is due.</small></p>` + dueQ('pme', 'PME किसका ड्यू है?', 'PME due') + dueQ('ref', 'रिफ्रेशर कोर्स किसका ड्यू है?', 'Refresher course due') + dueQ('camp', 'सेफ्टी कैंप किसका ड्यू है?', 'Safety camp due') : '')]
   ]; };
-  const shunt = () => +F.d.q4.n > 0 ? `<p class="lab" style="margin-top:14px">क्या किसी शंटिंग ऑर्डर में कोई कमी मिली? <small>Any deficiency found?</small></p>${YN('q4.ok', F.d.q4.ok, 1)}${F.d.q4.ok === false ? `<div class="row">${inp('q4.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : ''}` : '';
+  const shunt = () => +F.d.q4.n > 0 ? `<p class="lab" style="margin-top:14px">क्या किसी शंटिंग ऑर्डर में कोई कमी मिली? <small>Any deficiency found?</small></p>${YN('q4.ok', F.d.q4.ok, 1)}${F.d.q4.ok === false ? `<div class="row">${smIn('q4.sm', 'संबंधित SM का नाम', 'SM concerned')}${inp('q4.detail', 'क्या कमी मिली?', 'What was the deficiency?', { w: 1 })}</div>` : ''}` : '';
   const why = () => odd() ? `<div class="row">${pick('q5.why', 'रीडिंग में इतना अंतर क्यों है?', 'Why is the reading unusual?', [['Failure', 'फेलियर'], ['Testing', 'टेस्टिंग'], ['Route cancelled', 'रूट कैंसिल'], ['Counter changed or reset', 'काउंटर बदला / रीसेट'], ['Earlier reading was wrong', 'पिछली रीडिंग गलत थी'], ['Other', 'अन्य']])}${inp('q5.whyD', 'विवरण', F.d.q5.why === 'Other' ? 'Details' : 'Details, if any', { w: 1 })}</div>` : '';
   const errs = q => F.errs.filter(e => e[0] === q).map(e => `<p class="err">${e[1]} <small>${e[2]}</small></p>`).join('');
   const pend = () => { const s = {}; NS.validate(NS.clean(F.d, F.st.counters), F.st.hist, F.date).forEach(e => s[e[0]] = 1); return s; };
@@ -414,13 +456,13 @@ const NS = {
     <section class="q" id="q0">${inp('name', 'रिपोर्ट भरने वाले का नाम', 'Name of the person filling this report', { m: 60 })}${errs(0)}</section>
     ${Q(dt).map((q, i) => `<section class="q" id="q${i + 1}"><p class="tp"><i>${i + 1}</i><b>${TOPIC[i][0]}</b><small>${TOPIC[i][1]}</small><em>✓ पूरा</em></p><h2>${q[0]}</h2><p class="en">${q[1]}</p>${q[2]()}${errs(i + 1)}</section>`).join('')}
     <section class="q" id="q10"><p class="tp"><b>रजिस्टर की फोटो</b><small>Register photo</small></p><h2>${esc(reg)} के दिनांक <b class="dt">${dt}</b> वाले पेज की साफ फोटो लें।</h2><p class="en">Take a clear photo of the ${dt} page of this register. The register changes every day.</p><p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px"><label class="btn ${F.photo ? '' : 'pri'}" for="photo">${F.photo ? 'फोटो बदलें / Change photo' : 'कैमरा खोलें / Open camera'}</label><input id="photo" class="hid" type="file" accept="image/*" capture="environment"> <label class="btn" for="gallery">गैलरी से चुनें / From gallery</label><input id="gallery" class="hid" type="file" accept="image/*"></p>${F.photo ? `<img src="${F.photo}" alt="Selected register page" style="max-width:160px;margin-top:12px;border-radius:8px">` : `<div class="row">${inp('photoWhy', 'फोटो नहीं है तो कारण लिखें', 'Reason, if there is no photo', { w: 1 })}</div>`}${errs(10)}</section>
-    <datalist id="near">${F.near.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <datalist id="nms">${known2().map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="near">${F.near.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="send"><button type="button" class="pri" data-review>आगे बढ़ें और जाँचें / Continue</button></div></main>`;
     prog();
   }
   const redraw = () => { const y = scrollY; form(); scrollTo(0, y); };
   const save = () => mem.set(draftKey(), JSON.stringify(F.d));
-  const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = Object.assign({}, h.s); F.pre = true; } };
+  const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = JSON.parse(JSON.stringify(Object.assign(NS.blank([]).q9, h.s))); F.pre = true; } };
   function openDay(date) {
     F.date = date; F.done = false; F.errs = []; F.photo = ''; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
     let o = null; try { o = JSON.parse(mem.get(draftKey()) || 'null'); } catch (e) { o = null; }
@@ -446,6 +488,8 @@ const NS = {
     }
     let r; try { r = await wait; } catch (e) { return me ? F === me && toast('इंटरनेट धीमा है। आप भरते रहें। / Slow connection. You can keep filling.') : fail(NET); }
     if (me && F !== me) return; if (r.err && !r.pin && ID && !back && mem.get(idKey())) { mem.del(idKey()); mem.del(cacheKey()); auth.k = ''; F = null; return start(); } if (r.err) return r.pin ? pin(r.err) : fail(r.err); if (!r.dates.length) return noDates(r);
+    /* The server does not send names to an open link; this phone puts back the ones it already knows. */
+    if (k && !back) r.station.hist.forEach(h => { const o = k.hist.find(x => x.d === h.d); if (h.s && o && o.s) ['pmeL', 'refL', 'campL'].forEach(q => { const a = h.s[q] || [], b = o.s[q] || []; if (a.length && a.length === b.length && b.indexOf('*') < 0) h.s[q] = b; }); });
     if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
@@ -466,8 +510,8 @@ const NS = {
     try { r = await call('submit', { code: F.st.code, date: F.date, data: ready(), photo: F.photo }); } catch (e) { F.busy = false; redraw(); return toast(NET); }
     F.busy = false; if (r.invalid) { F.errs = r.invalid; return showErrs(); }
     if (r.err) { redraw(); return toast(r.err); }
-    F.done = true; const text = waText(ready()); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
-    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: F.d.q9 }); if (!F.back && BOOT.api) { try { const c = JSON.parse(mem.get(cacheKey())); c.hist = F.st.hist.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15); mem.set(cacheKey(), JSON.stringify(c)); } catch (e) { mem.del(cacheKey()); } }
+    F.done = true; const text = waText(ready()), nl = NS.names(ready()).map(x => x.n); if (nl.length) mem.set(nmKey(), JSON.stringify([...new Set(nl.concat(known2()))].slice(0, 60))); if (!F.back) mem.set('ns1:name', F.d.name); mem.del(draftKey()); F.dates.find(x => x.d === F.date).sent = true; const left = F.dates.filter(x => !x.sent);
+    F.st.hist = F.st.hist.filter(h => h.d !== F.date).concat({ d: F.date, v: ready().q5.vals, s: ready().q9 }); if (!F.back && BOOT.api) { try { const c = JSON.parse(mem.get(cacheKey())); c.hist = F.st.hist.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15); mem.set(cacheKey(), JSON.stringify(c)); } catch (e) { mem.del(cacheKey()); } }
     app.innerHTML = `<main class="wrap slim done"><h1>रिपोर्ट मिल गई। धन्यवाद!</h1><p style="margin-top:8px">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)}</p>${F.photo && !r.photo ? '<p class="warn">फोटो सेव नहीं हुई, बाकी रिपोर्ट मिल गई। / Photo was not saved, the report was.</p>' : ''}<p style="margin-top:20px"><a class="btn wag" target="_blank" rel="noopener" href="${esc(wa(text))}">WhatsApp पर शेयर करें / Share on WhatsApp</a></p>${r.flags.length ? `<div class="note"><b>TI ये बातें देखेंगे</b> <small>Points your TI will check</small>${r.flags.map(f => `<p style="margin-top:6px">${esc(f.t)}</p>`).join('')}</div>` : ''}<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">${left.length ? `<button type="button" class="pri" data-day="${left[0].d}">${NS.dmy(left[0].d)} की रिपोर्ट भरें</button>` : ''}${F.back ? '<button type="button" data-back>Back to dashboard</button>' : ''}</p></main>`; scrollTo(0, 0);
   }
   function shrink(file) {
@@ -478,7 +522,7 @@ const NS = {
 
   /* ---------- Dashboard: loads once, then every tab works from memory ---------- */
   let B = null, D = null, ver = 0;
-  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends']], EMBED = document.documentElement.classList.contains('embed');
+  const TABS = [['today', 'Today'], ['section', 'Section'], ['station', 'Station'], ['trends', 'Trends'], ['names', 'Names']], EMBED = document.documentElement.classList.contains('embed');
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0, d5 = s => NS.dmy(s).slice(0, 5), plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const tabs = () => TABS.concat(D && !D.view ? [['links', 'Links']] : []);
   const say = () => { if (EMBED) parent.postMessage({ ns: 'state', tab: F ? '' : B.tab, tabs: tabs() }, location.origin); };
@@ -530,7 +574,7 @@ const NS = {
   const opt = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t || v)}</option>`;
   const secSel = () => D.secs.length > 1 ? `<select id="sec" class="sel" aria-label="Section">${B.tab === 'section' ? '' : opt('', B.sec, 'All sections')}${D.secs.map(s => opt(s, B.tab === 'section' ? B.ssec : B.sec, s + ' section')).join('')}</select>` : '';
   /* Date boxes always show dd.mm.yyyy, whatever the browser's own format. */
-  const oldest = () => [NS.addDays(D.today, -90), D.start].sort()[1];
+  const oldest = () => B.tab === 'names' && B.old ? D.start : [NS.addDays(D.today, -90), D.start].sort()[1];
   const dateBox = (id, lab, v, min) => `<label class="dbox"><small>${lab}</small><b>${NS.dmy(v)}</b><input id="${id}" type="date" aria-label="${lab} date" value="${v}" min="${min}" max="${D.last}"></label>`;
   const range = () => { const lo = oldest(); let a = B.from || NS.addDays(D.last, -29), z = B.to || D.last; if (z > D.last) z = D.last; if (z < lo) z = lo; if (a < lo) a = lo; if (a > z) a = z; return { a, z, days: NS.dayDiff(a, z) + 1, end: NS.addDays(z, 1) }; };
   const daySel = () => { const g = range(); return dateBox('from', 'From', g.a, oldest()) + dateBox('to', 'To', g.z, oldest()); };
@@ -568,7 +612,7 @@ const NS = {
   const KEY = '<p class="key">' + [['o', 'Normal working'], ['m', 'Failure'], ['w', 'Cutting or working lapse'], ['l', 'Abnormality'], ['g', 'No report']].map(k => `<span><i class="${k[0]}"></i>${k[1]}</span>`).join('') + '</p>';
   const cols = (rows, c, u) => { const mx = Math.max(1, ...rows.map(r => r[1])); return `<p class="ax hi">Highest ${mx} in a day</p><div class="cols" role="img" aria-label="${u} by day, highest ${mx}">${rows.map(r => `<i title="${r[0]}: ${r[1]} ${u}"><u style="height:${100 * r[1] / mx}%;background:var(--${c})"></u></i>`).join('')}</div><p class="ax"><span>${rows.length ? rows[0][0] : ''}</span><span>${rows.length ? rows[rows.length - 1][0] : ''}</span></p>`; };
   const diff = (now, was, low) => { if (was === null) return 'No earlier period yet'; const x = now - was; return x === 0 ? 'Same as before' : `<em class="${(x < 0) === !!low ? 'good' : 'bad'}">${x > 0 ? 'Up' : 'Down'} ${Math.abs(x)}</em> on the period before`; };
-  const events = r => { const o = [], d = r.d; d.q1.rows.forEach(x => o.push(['Failure', 'crit', (x.gear || 'Gear not named') + ', ' + x.from + ' to ' + (x.to || 'continuing') + (+x.tn ? '. ' + plural(+x.tn, 'train') + ' detained, ' + x.tm + ' min' : '') + (x.trains ? '. Trains: ' + x.trains : '') + (x.remarks ? '. ' + x.remarks : '')])); d.q6.rows.forEach(x => o.push(['Block', 's1', (x.loc || 'Place not given') + (x.from ? ', ' + x.from + ' to ' + x.to : '') + (x.dept ? ', ' + x.dept : '') + (x.reason ? ': ' + x.reason : '') + (x.machine ? '. Machine moved, ' + x.how.toLowerCase() : '')])); d.q8.rows.forEach(x => o.push(['Relay room', 's4', x.from + ' to ' + x.to + ', ' + (x.purpose || 'reason not given') + (x.detail ? ': ' + x.detail : '') + (x.by ? ', for ' + x.by : '')])); d.q2.rows.forEach(x => o.push(['Cutting', 's2', x.reg + ', page ' + x.page + ', SM ' + x.sm])); if (d.q7.y) o.push(['Abnormality', 's2', NS.abn(d.q7)]); if (d.q9.y) o.push(['Staff due', 's3', NS.staffDue(d) + (d.q9.detail ? ': ' + d.q9.detail : '')]); return o; };
+  const events = r => { const o = [], d = r.d; d.q1.rows.forEach(x => o.push(['Failure', 'crit', (x.gear || 'Gear not named') + ', ' + x.from + ' to ' + (x.to || 'continuing') + (+x.tn ? '. ' + plural(+x.tn, 'train') + ' detained, ' + x.tm + ' min' : '') + (x.trains ? '. Trains: ' + x.trains : '') + (x.remarks ? '. ' + x.remarks : '')])); d.q6.rows.forEach(x => o.push(['Block', 's1', (x.loc || 'Place not given') + (x.from ? ', ' + x.from + ' to ' + x.to : '') + (x.dept ? ', ' + x.dept : '') + (x.reason ? ': ' + x.reason : '') + (x.machine ? '. Machine moved, ' + x.how.toLowerCase() : '')])); d.q8.rows.forEach(x => o.push(['Relay room', 's4', x.from + ' to ' + x.to + ', ' + (x.purpose || 'reason not given') + (x.detail ? ': ' + x.detail : '') + (x.by ? ', for ' + x.by : '')])); d.q2.rows.forEach(x => o.push(['Cutting', 's2', x.reg + ', page ' + x.page + ', SM ' + x.sm])); if (d.q7.y) o.push(['Abnormality', 's2', NS.abn(d.q7)]); if (d.q9.y) o.push(['Staff due', 's3', NS.staffDue(d) + (NS.dues(d.q9).length ? ': ' + NS.dues(d.q9).map(x => x.n + ' (' + NS.KIND[x.w].replace(' due', '') + ')').join(', ') : '')]); return o; };
   const evRow = (r, e, stn) => `<div class="ev"><b>${stn ? `<button type="button" class="lnk" data-stn="${esc(r.code)}">${esc(r.code)}</button>` : d5(r.date)}</b><em class="tag" style="--a:var(--${e[1]})">${e[0]}</em><p>${esc(e[2])}</p></div>`;
 
   const tiles = (x, note) => !x.n ? `<div class="kpis five">${[['Failures', 'crit', 1], ['Counter rise', 's1'], ['Cutting or overwriting', 's2'], ['Working lapses', 'vio'], ['Relay room openings', 's4']].map(q => tile(q[0], '<s>-</s>', 'No report received', q[1], q[2])).join('')}</div>` : `<div class="kpis five">${tile('Failures', x.fail, note('fail', x.tn ? plural(x.tn, 'train') + ' detained, ' + x.td + ' min' : x.fmin ? x.fmin + ' min in all' : 'None recorded in SI-26'), 'crit', 1) + tile('Counter rise', x.rise, note('rise', 'Emergency counters used'), 's1') + tile('Cutting or overwriting', x.cut, note('cut', x.cut ? 'In station registers' : 'None found'), 's2') + tile('Working lapses', x.lapse, note('lapse', x.lapse ? 'PN book, shunting, authority, relay room' : 'None found'), 'vio') + tile('Relay room openings', x.relay, note('relay', x.rno ? x.rno + ' without register entry' : x.relay ? 'All entered in registers' : 'Not opened'), 's4')}</div>`;
@@ -597,7 +641,30 @@ const NS = {
   };
   /* You are looking at a TI's page from your own login. */
   const asTI = () => D.role === 'DTI' && B.as && B.as === B.sec;
+  /* ---------- Names: who came up, why, and what was done ---------- */
+  function people() {
+    if (memo.people) return memo.people; const out = [], seen = {}, open = {}, put = x => { const u = [x.code, x.date, x.w, NS.nameKey(x.n), x.t].join('|'); if (!seen[u]) { seen[u] = 1; out.push(x); } return x; };
+    const due = (code, sec, date, x) => { const u = code + '|' + x.w + '|' + NS.nameKey(x.n); if (open[u]) { open[u].last = date; open[u].n = x.n; } else open[u] = put({ code, sec, n: x.n, w: x.w, date, last: date, t: '', id: '' }); return u; };
+    (B.old || []).slice().sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(r => { const x = { n: r[3], w: r[4], t: r[5] }; if (NS.DUE.indexOf(x.w) < 0) put({ code: r[1], sec: r[2], n: x.n, w: x.w, date: r[0], last: r[0], t: x.t, id: r[1] + '|' + r[0] + '|' + r[6] }); else if (r[6] === 'x') { const u = r[1] + '|' + x.w + '|' + NS.nameKey(x.n); if (open[u]) { open[u].end = r[0]; delete open[u]; } } else due(r[1], r[2], r[0], x); });
+    D.reps.forEach(r => { const now = {}; NS.names(r.d).forEach(x => { if (NS.DUE.indexOf(x.w) < 0) put({ code: r.code, sec: r.sec, n: x.n, w: x.w, date: r.date, last: r.date, t: x.t, id: r.code + '|' + r.date + '|' + x.k }); else now[due(r.code, r.sec, r.date, x)] = 1; }); Object.keys(open).forEach(u => { if (u.split('|')[0] === r.code && !now[u]) { open[u].end = r.date; delete open[u]; } }); });
+    return memo.people = out;
+  }
+  const isDue = w => NS.DUE.indexOf(w) >= 0, KC = { cut: 's2', pn: 'vio', sh: 's1', auth: 'crit', relay: 's4' };
+  const nameState = x => { if (isDue(x.w)) return x.end ? `<span class="stg y">✓ Not in the due list from ${NS.dmy(x.end)}</span>` : `<span class="stg">Still due on ${NS.dmy(x.last)}</span>`; const a = D.done[x.id], b = D.doneD[x.id]; return `<span class="stg ${a ? 'y' : ''}">${a ? '✓ TI: ' + esc(a.remark) : 'TI has not closed it yet'}</span><span class="stg ${b ? 'y' : ''}">${b ? '✓ Divisional TI: ' + esc(b.remark) : 'Divisional TI has not closed it yet'}</span>`; };
+  function namesIn() {
+    const g = range(), l = people().filter(x => (!B.sec || x.sec === B.sec) && x.date <= g.z && (isDue(x.w) ? x.end || x.last : x.date) >= g.a), by = {};
+    l.forEach(x => { const u = x.code + '|' + NS.nameKey(x.n), p = by[u] = by[u] || { n: x.n, code: x.code, sec: x.sec, l: [] }; p.l.push(x); if (x.last >= (p.at || '')) { p.at = x.last; p.n = x.n; } });
+    const all = Object.values(by); all.forEach(p => { p.l.sort((a, b) => a.date < b.date ? 1 : -1); p.bad = p.l.filter(x => !isDue(x.w)).length; p.due = p.l.filter(x => isDue(x.w) && !x.end).length; }); return all.sort((a, b) => b.bad - a.bad || b.due - a.due || (a.at < b.at ? 1 : -1));
+  }
   const V = {
+    names() {
+      const g = range(), all = namesIn(), F1 = [['', 'All names', () => 1], ['bad', 'Working lapses', p => p.bad], ['rep', 'More than once', p => p.bad > 1]].concat(Object.keys(NS.KIND).filter(k => k !== 'due').map(k => [k, NS.KIND[k], p => p.l.some(x => x.w === k || (x.w === 'due' && isDue(k)))])), cur = F1.find(f => f[0] === (B.nk || '')) || F1[0], list = all.filter(cur[2]), lim = B.more ? 1000 : 30;
+      const row = p => { const c = {}; p.l.forEach(x => { const k = x.w + (isDue(x.w) && x.end ? '-' : ''); c[k] = (c[k] || 0) + 1; }); return `<details class="nmr" data-q="${esc((p.n + ' ' + p.code + ' ' + p.sec).toLowerCase())}"><summary><div class="nh"><b>${esc(p.n)}</b> <span class="mut">${esc(p.code)}, ${esc(p.sec)} section</span></div><div class="nt">${Object.keys(c).map(k => { const w = k.replace('-', ''); return `<span class="tag" style="--a:var(--${KC[w] || 's3'})">${NS.KIND[w]}${k !== w ? ' (cleared)' : c[k] > 1 ? ' ' + c[k] : ''}</span>`; }).join('')}</div></summary>${p.l.map(x => `<div class="ev one"><b>${d5(x.date)}.${x.date.slice(2, 4)}</b><p><strong>${NS.KIND[x.w]}</strong>${x.t ? ': ' + esc(x.t) : isDue(x.w) ? ', reported since ' + NS.dmy(x.date) : ''}${nameState(x)}</p></div>`).join('')}<p><button type="button" class="btn sm" data-stn="${esc(p.code)}">Open ${esc(p.code)} record</button></p></details>`; };
+      const more = !B.old && D.start < NS.addDays(D.today, -90);
+      return head('Names', `${B.sec ? esc(B.sec) + ' section' : 'Whole division'}, ${NS.dmy(g.a)} to ${NS.dmy(g.z)}`, hist() + secSel() + daySel())
+      + `<div class="pills asp" role="group" aria-label="Reason">${F1.map(f => { const n = all.filter(f[2]).length; return n || !f[0] || f === cur ? `<button type="button" data-nk="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]} ${n}</button>` : ''; }).join('')}</div>`
+      + card('Staff named in reports', 'As written by the station. Tap a name to see every date, reason and what was done.', `<div class="nfind"><input id="nmq" class="sel inp" placeholder="Find a name or station" aria-label="Find a name or station" autocomplete="off"><button type="button" class="btn" data-ncsv>Download list</button>${more ? '<button type="button" class="btn" data-old>Load older record</button>' : ''}</div>` + (list.slice(0, lim).map(row).join('') || none('No name in this period.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''));
+    },
     today() {
       const st = D.stations.filter(s => !B.sec || s.sec === B.sec), day = st.map(s => D.by[s.code + '|' + B.date]).filter(Boolean), miss = st.filter(s => !D.by[s.code + '|' + B.date]), dm = daily(), x = zero(), secs = {}, one = {}; st.forEach(s => { one[s.code] = Object.assign({ code: s.code }, zero()); secs[s.sec] = secs[s.sec] || Object.assign({ sec: s.sec }, zero()); }); day.forEach(r => { const m = dm[r.code + '|' + r.date]; addTo(x, m); addTo(secs[r.sec], m); addTo(one[r.code], m); });
       const all = [].concat(...D.reps.filter(r => !B.sec || r.sec === B.sec).map(openOf)).sort((a, b) => b.sev - a.sev || b.age - a.age), mode2 = D.role === 'DTI' && !asTI(), set = { day: all.filter(p => p.date === B.date), all, ti: all.filter(p => D.done[p.id]), no: all.filter(p => !D.done[p.id]) }, list = set[B.pts] || all, lim = B.more ? 300 : 7, can = !D.view && B.date >= NS.addDays(D.today, -2);
@@ -619,7 +686,7 @@ const NS = {
     },
     station() {
       const s = D.stations.find(x => x.code === B.stn) || D.stations.find(x => !B.ssec || x.sec === B.ssec); B.stn = s.code; const g = range(), all = D.reps.filter(r => r.code === s.code), rs = all.filter(r => r.date >= g.a && r.date <= g.z), z = safety(g.days, '', g.end), x = z.st[s.code], first = z.first, span = z.span, N = rs.length, op = [].concat(...all.map(openOf)).sort((a, b) => b.sev - a.sev || b.age - a.age), lastR = rs[N - 1], ev = [].concat(...rs.slice().reverse().map(r => events(r).map(e => [r, e]))), rem = D.acts.filter(a => a.id.split('|')[0] === s.code).slice(-8).reverse(), cn = lastR ? Object.keys(lastR.d.q5.vals) : [];
-      const c = f => rs.filter(f).length, due = lastR ? NS.staffDue(lastR.d) : 0, mach = rs.reduce((a, r) => a + r.d.q6.rows.filter(b => b.machine).length, 0), sh = rs.reduce((a, r) => a + (+r.d.q4.n || 0), 0), nine = [['Failures in SI-26', x.fail, x.fail ? x.fail + ', for ' + x.fmin + ' min in all' : 'None'], ['Cutting or overwriting', x.cut, x.cut ? x.cut + ' in ' + Object.keys(x.regs).join(', ') : lastR && lastR.d.q2.chk ? 'None found, ' + plural(lastR.d.q2.chk.length, 'register') + ' checked last' : 'None found'], ['Private Number Book', c(r => r.d.q3.ok === false), c(r => r.d.q3.ok === false) ? 'Not proper on ' + plural(c(r => r.d.q3.ok === false), 'day') : 'Proper on all days'], ['Shunting orders', c(r => r.d.q4.ok === false), sh + ' prepared' + (c(r => r.d.q4.ok === false) ? ', some not proper' : '')], ['Counters', 0, 'Rise of ' + x.rise + ' in all', 1], ['Traffic and power blocks', c(r => r.d.q6.rows.some(b => b.authOk === false)), x.blocks + ' taken, ' + mach + ' with machine' + (c(r => r.d.q6.rows.some(b => b.authOk === false)) ? ', authority not proper' : '')], ['Abnormalities', x.abn, x.abn ? x.abn + ' reported' : 'None'], ['Relay room opening', c(r => r.d.q8.rows.some(b => b.doc === false)), x.relay + ' times' + (c(r => r.d.q8.rows.some(b => b.doc === false)) ? ', entry missing in some' : '')], ['Staff due for PME, refresher or camp', due, due ? due + ' at last report' : 'None']];
+      const c = f => rs.filter(f).length, due = lastR ? NS.staffDue(lastR.d) : 0, mach = rs.reduce((a, r) => a + r.d.q6.rows.filter(b => b.machine).length, 0), sh = rs.reduce((a, r) => a + (+r.d.q4.n || 0), 0), nine = [['Failures in SI-26', x.fail, x.fail ? x.fail + ', for ' + x.fmin + ' min in all' : 'None'], ['Cutting or overwriting', x.cut, x.cut ? x.cut + ' in ' + Object.keys(x.regs).join(', ') : lastR && lastR.d.q2.chk ? 'None found, ' + plural(lastR.d.q2.chk.length, 'register') + ' checked last' : 'None found'], ['Private Number Book', c(r => r.d.q3.ok === false), c(r => r.d.q3.ok === false) ? 'Not proper on ' + plural(c(r => r.d.q3.ok === false), 'day') : 'Proper on all days'], ['Shunting orders', c(r => r.d.q4.ok === false), sh + ' prepared' + (c(r => r.d.q4.ok === false) ? ', some not proper' : '')], ['Counters', 0, 'Rise of ' + x.rise + ' in all', 1], ['Traffic and power blocks', c(r => r.d.q6.rows.some(b => b.authOk === false)), x.blocks + ' taken, ' + mach + ' with machine' + (c(r => r.d.q6.rows.some(b => b.authOk === false)) ? ', authority not proper' : '')], ['Abnormalities', x.abn, x.abn ? x.abn + ' reported' : 'None'], ['Relay room opening', c(r => r.d.q8.rows.some(b => b.doc === false)), x.relay + ' times' + (c(r => r.d.q8.rows.some(b => b.doc === false)) ? ', entry missing in some' : '')], ['Staff due for PME, refresher or camp', due, due ? NS.dues(lastR.d.q9).map(x => x.n).join(', ') || due + ' at last report' : 'None']];
       return head(esc(s.code), `${esc(s.sec)} section, ${NS.dmy(first)} to ${NS.dmy(z.last)}, ${plural(N, 'report')}`, hist() + daySel() + `<input id="stn" class="sel inp" list="stl" placeholder="Find station" aria-label="Find station" autocomplete="off"><datalist id="stl">${D.stations.map(q => `<option value="${esc(q.code)}">${esc(q.sec)}</option>`).join('')}</datalist><button type="button" class="btn" data-sec="${esc(s.sec)}">Whole section</button>`)
       + tiles(x, (k, t) => t)
       + `<div class="g2">${card('Nine safety checks', 'Position over this period', N ? nine.map((q, i) => `<div class="nine"><i class="${q[3] ? 'n' : q[1] ? 'no' : 'yes'}">${i + 1}</i><b>${q[0]}</b><span>${esc(q[2])}</span></div>`).join('') : none('No report yet.'))}
@@ -680,7 +747,8 @@ const NS = {
   app.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset;
     if (F) {
-      if (d.set || d.chk || d.add || d.del) F.touched = true;
+      if (d.set || d.chk || d.add || d.del || d.nmadd || d.nmdel || d.nmclr) F.touched = true;
+      if (d.nmadd || d.nmdel || d.nmclr) { const k = (d.nmadd || d.nmclr || d.nmdel.split('.')[0]) + 'L', l = F.d.q9[k]; if (d.nmadd) l.push(''); else if (d.nmdel) l.splice(+d.nmdel.split('.')[1], 1); else F.d.q9[k] = l.filter(x => x !== '*'); F.pre = false; save(); redraw(); if (d.nmadd) $(`#f-q9-${k}-${l.length - 1}`).focus({ preventScroll: true }); }
       if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : d.v; put(d.set, v); const m = /^(q[1268])\.y$/.exec(d.set); if (m && v === true && !F.d[m[1]].rows.length) F.d[m[1]].rows.push(newRow(m[1])); const q = +/\d+/.exec(d.set)[0]; F.errs = F.errs.filter(x => x[0] !== q); if (q === 9) F.pre = false; save(); redraw(); const n = document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`); if (n) n.focus({ preventScroll: true }); }
       if (d.chk) { const c = F.d.q2.chk; F.d.q2.chk = c.indexOf(d.chk) >= 0 ? c.replace(d.chk, '') : c + d.chk; F.errs = F.errs.filter(x => x[0] !== 2); save(); redraw(); $(`[data-chk="${d.chk}"]`).focus({ preventScroll: true }); }
       if ('review' in d) check(); if (d.goto) { F.rev = false; form(); $('#q' + d.goto).scrollIntoView(); }
@@ -690,7 +758,7 @@ const NS = {
       return;
     }
     if ('retry' in d) start(); if (!B || !D) return;
-    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
+    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { e.target.closest('button').disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) return toast(r.err); B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
     else if (d.as) go('today', { as: d.as, who: d.who, sec: d.as, ssec: d.as, stn: '', date: D.last, pts: 'day' }); else if ('unas' in d) go('links', { as: '', who: '', sec: '', ssec: '', stn: '' });
     else if (d.fill) { const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
@@ -700,10 +768,16 @@ const NS = {
   app.addEventListener('click', e => { const tr = e.target.closest('tr[data-stn],tr[data-sec]'); if (tr && !e.target.closest('button') && !F) { if (tr.dataset.stn) go('station', { stn: tr.dataset.stn }); else go('section', { ssec: tr.dataset.sec }); } });
   app.addEventListener('input', e => {
     const d = e.target.dataset; if (!F) return; F.touched = true;
-    if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
+    if (d.in) { put(d.in, e.target.value); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; F.d.q4.sm = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
     if (d.cnt) { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; F.d.q5.vals[d.cnt] = v; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
   app.addEventListener('click', e => { if (e.target.type === 'date' && e.target.closest('.dbox')) { try { e.target.showPicker(); } catch (x) { return; } } });
+  app.addEventListener('input', e => { if (e.target.id === 'nmq') { const q = e.target.value.trim().toLowerCase(); if (q && !B.more && $('[data-more]')) { B.more = 1; view(true); $('#nmq').value = e.target.value; $('#nmq').focus(); } document.querySelectorAll('.nmr').forEach(n => { n.hidden = q && n.dataset.q.indexOf(q) < 0; }); } });
+  function namesCsv() {
+    const q = t => { t = String(t); return '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"'; }, rows = [['Name', 'Station', 'Section', 'Reason', 'Date', 'Details', 'Status', 'TI remark', 'Divisional TI remark']];
+    namesIn().forEach(p => p.l.forEach(x => { const a = D.done[x.id], b = D.doneD[x.id]; rows.push([p.n, p.code, p.sec, NS.KIND[x.w], NS.dmy(x.date), x.t, isDue(x.w) ? x.end ? 'Not in due list from ' + NS.dmy(x.end) : 'Still due on ' + NS.dmy(x.last) : a && b ? 'Closed by both' : a ? 'Closed by TI' : b ? 'Closed by Divisional TI' : 'Open', a ? a.remark : '', b ? b.remark : '']); }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'Nav Sanraksha names ' + NS.dmy(D.last) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
   app.addEventListener('change', e => { const t = e.target; if ((t.id === 'photo' || t.id === 'gallery') && t.files[0]) shrink(t.files[0]); if (t.id === 'sec') { B[B.tab === 'section' ? 'ssec' : 'sec'] = t.value; B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
   app.addEventListener('submit', async e => {
     e.preventDefault(); const d = e.target.dataset;
