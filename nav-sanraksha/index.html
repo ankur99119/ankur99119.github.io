@@ -75,7 +75,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:12px!important;font-size:12px;color:var(--ink2)}.key span{white-space:nowrap;margin-right:6px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.cal button{min-height:26px;padding:0;border:0;border-radius:5px}.bd .cal .o{background:var(--s3)}.bd .cal .l{background:var(--s4)}.bd .cal .e{background:#7a6ff0}.bd .cal .w{background:var(--s2)}.bd .cal .m{background:var(--crit)}.bd .cal .g{background:light-dark(#c3c8d2,#46516b)}.bd .cal .z{background:var(--sf2)}.cal button:hover{outline:2px solid var(--ink)}
 .cols{position:relative;display:flex;align-items:flex-end;gap:2px;min-height:170px;border-bottom:1px solid var(--grid);border-top:1px dashed var(--grid)}.cols i{flex:1;align-self:stretch;display:flex;align-items:flex-end}.cols u{display:block;width:100%;border-radius:3px 3px 0 0;min-height:1px}.cols i:hover u{filter:brightness(1.2)}.hi{margin:0 0 6px!important}.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px!important}
-.ctr{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)}.ctr:last-child{border:0}.ctr svg{width:100%;height:28px}.ctr polyline{fill:none;stroke:var(--s1);stroke-width:1.8;vector-effect:non-scaling-stroke}.ctr span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.ctr small{display:block;font-weight:400}
+.ctr{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)}.ctr:last-child{border:0}.ctr svg{width:100%;height:28px}.ctr polyline{fill:none;stroke:var(--s1);stroke-width:1.8;vector-effect:non-scaling-stroke}.ctr span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.ctr small{display:block;font-weight:400}.ctr .cbs{grid-column:1/-1;color:var(--ink3);margin-top:-8px}
 .lk .two{display:flex;gap:8px}.lk .url{font-size:13px;color:var(--ink2)}.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid)}.cv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px!important;font-size:13px}.row2{display:flex;gap:8px;margin-top:16px!important}.bd dialog{background:var(--sf);color:var(--ink)}
 @media(min-width:1101px){.kpis.five{grid-template-columns:1.2fr repeat(4,1fr)}}
 .dbox{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;border:1px solid var(--edge2);border-radius:8px;background:var(--sf2);padding:8px 12px;font-size:13px;cursor:pointer}.dbox b{font-weight:600;font-variant-numeric:tabular-nums}.dbox small{font-size:12px;color:var(--ink3)}.dbox input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}.dbox:focus-within{outline:3px solid var(--late);outline-offset:2px}
@@ -157,11 +157,32 @@ const NS = {
       const prev = +seen[0].v[c], gap = Math.max(1, NS.dayDiff(seen[0].d, date)), delta = +v - prev, ds = [];
       for (let i = 0; i + 1 < seen.length; i++) { const x = (+seen[i].v[c] - +seen[i + 1].v[c]) / Math.max(1, NS.dayDiff(seen[i + 1].d, seen[i].d)); if (x >= 0) ds.push(x); }
       const avg = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : 0;
-      const jump = ds.length >= 7 && delta / gap > 10 && delta / gap > 3 * avg;
+      const jump = ds.length >= 7 ? delta / gap > 10 && delta / gap > 3 * avg : delta / gap > 200;
       out[c] = { prev, delta, avg, state: delta < 0 ? 'less' : jump ? 'jump' : 'ok' };
     });
     return out;
   },
+  /* Base reading of each counter: the first reading ever sent. Kept as [date, reading, rise already counted before it].
+     A new line is added only when a counter is changed or reset, or when the base itself was written wrongly. */
+  nextBase(base, d, hist, date, start) {
+    const cc = NS.counterCheck(d.q5.vals, hist, date), out = {}, before = (NS.prevCounters(hist, date)[0] || {}).d;
+    Object.keys(d.q5.vals).forEach(c => {
+      if (!/^\d+$/.test(d.q5.vals[c])) { out[c] = (base || {})[c] || []; return; }
+      const v = +d.q5.vals[c], old = ((base || {})[c] || []).filter(x => x[0] >= start), l = old.filter(x => x[0] !== date).map(x => x.slice()), p = l.filter(x => x[0] < date).pop();
+      if (!p) {
+        if (old.length && old[0][0] === date) { l.forEach(x => { x[2] = Math.max(0, x[2] + old[0][1] - v); }); l.unshift([date, v, 0]); }
+        else if (!l.length) l.push([date, v, 0]); else if (v <= l[0][1]) l[0] = [date, v, 0];
+      } else if (cc[c].state !== 'ok') {
+        const fresh = NS.newCounter(d), wrong = /^Earlier reading was wrong/.test(NS.why(d));
+        if (fresh || v < p[1] || (wrong && before === p[0])) l.push([date, v, fresh ? p[2] + Math.max(0, cc[c].prev - p[1]) : p[2]]);
+      }
+      out[c] = l.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    });
+    return out;
+  },
+  newCounter(d) { return /^Counter changed or reset/.test(NS.why(d)); },
+  /* Rise of one counter from its base up to a reading. */
+  sinceBase(l, date, v) { const p = (l || []).filter(x => x[0] <= date).pop(); return p ? Math.max(0, p[2] + v - p[1]) : null; },
   /* What stops a report from being sent. Each item: [question number, Hindi, English]. */
   validate(d, hist, date) {
     const e = [], add = (q, hi, en) => e.push([q, hi, en]);
@@ -321,7 +342,7 @@ const NS = {
         const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
         /* Station links are open to anyone who knows them, so no staff names go out with them. */
         const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }, ...['pmeL', 'refL', 'campL'].map(k => ({ [k]: (h.s[k] || []).map(() => '*') }))) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/([:,]) SM [^,]+,?/, '$1').replace(/,\s*$/, '') }) : a;
-        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).slice(-3).reverse().map(plain), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
+        return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).filter(a => a.date >= cfg.start).slice(-3).reverse().map(plain), regs: dates.map(x => NS.dailyRegister(s.code, x.d)) };
       }
       const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
       const d = NS.clean(p.data, s.counters), before = (NS.prevCounters(s.hist, date)[0] || {}).s;
@@ -334,6 +355,7 @@ const NS = {
       const ontime = now.slice(0, 10) < due || (now.slice(0, 10) === due && now.slice(11, 16) <= cfg.cutoff);
       db.saveReport({ at: now, date, code: s.code, name: s.name, sec: s.sec, by: d.name, role: user.role === 'SS' ? 'SS' : user.role + ' for SS', ontime, photo, flags: fl, d });
       db.saveHist(s.code, s.hist.filter(h => h.d !== date).concat({ d: date, v: d.q5.vals, s: d.q9 }).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 15).map((h, i) => i > 3 ? { d: h.d, v: h.v } : h));
+      db.saveBase(s.code, NS.nextBase(s.base, d, s.hist, date, cfg.start));
       db.saveNames(NS.nameRows(d, before, s.hist.some(h => h.d === date)).map(x => [now, date, s.code, s.sec, x.n, x.w, x.t, x.k]));
       return { ok: 1, at: now, ontime, flags: fl, photo: !!photo };
     }
@@ -341,10 +363,10 @@ const NS = {
     const secs = {}; scope.forEach(s => secs[s.sec] = 1);
     if (action === 'all') {
       const days = +p.days === 90 ? 90 : 8, from = [NS.addDays(today, -days), cfg.start].sort()[1];
-      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', master, resp: user.role === 'TI' ? [] : db.resp().filter(x => x[2].some(q => secs[q])), role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
+      return { today, now: db.now(), start: cfg.start, cutoff: cfg.cutoff, view: user.role === 'VIEW', master, resp: user.role === 'TI' ? [] : db.resp().filter(x => x[2].some(q => secs[q])), role: user.role, name: user.name, days, stations: scope.map(s => [s.code, s.name, s.sec, s.base || {}]), reps: db.reports(from).filter(r => secs[r.sec]).map(NS.pack), acts: db.actions().filter(a => secs[a.sec] && a.date >= NS.addDays(today, -90)).map(a => [a.id, a.at, a.by, a.remark, a.t]) };
     }
     /* Record older than the 90 days that the dashboard already holds. A corrected report replaces its earlier lines. */
-    if (action === 'names') { const lim = NS.addDays(today, -90), all2 = db.names().filter(x => secs[x[3]]), top = {}; all2.forEach(x => { const k = x[2] + '|' + x[1]; if (!top[k] || x[0] > top[k]) top[k] = x[0]; }); return { rows: all2.filter(x => x[1] < lim && x[5] !== 'none' && x[0] === top[x[2] + '|' + x[1]]).map(x => x.slice(1)) }; }
+    if (action === 'names') { const lim = NS.addDays(today, -90), all2 = db.names().filter(x => secs[x[3]] && x[1] >= cfg.start), top = {}; all2.forEach(x => { const k = x[2] + '|' + x[1]; if (!top[k] || x[0] > top[k]) top[k] = x[0]; }); return { rows: all2.filter(x => x[1] < lim && x[5] !== 'none' && x[0] === top[x[2] + '|' + x[1]]).map(x => x.slice(1)) }; }
     if (action === 'close') {
       const m = String(p.id || '').split('|'), remark = String(p.remark || '').replace(/\s+/g, ' ').trim().slice(0, 300), s = scope.filter(x => x.code === m[0])[0];
       if (!s || !NS.isDate(m[1])) return { err: 'Point not found' }; if (remark.length < 5) return { err: 'Write what was checked or done' };
@@ -536,7 +558,7 @@ const NS = {
     if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps) }); }
     RAW = r; keepRaw();
     const sec = {}; r.stations.forEach(s => sec[s[0]] = s[2]);
-    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2] })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
+    D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2], base: s[3] || {} })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
     index();
   }
   function index() { ver++; memo = {}; D.by = {}; D.reps.forEach(r => D.by[r.code + '|' + r.date] = r); D.done = {}; D.doneD = {}; D.acts.forEach(a => (a.d ? D.doneD : D.done)[a.id] = a); D.secs = [...new Set(D.stations.map(s => s.sec))]; }
@@ -600,7 +622,7 @@ const NS = {
   function daily() {
     if (memo.daily) return memo.daily; const prev = {}, out = {};
     D.reps.forEach(r => { const d = r.d, m = zero(), p = prev[r.code] = prev[r.code] || {}, up = {}; m.n = 1; m.fail = d.q1.rows.length; d.q1.rows.forEach(x => { m.fmin += NS.dur(x.from, x.to) || 0; m.tn += +x.tn || 0; m.td += +x.tm || 0; }); m.cut = d.q2.rows.length; m.lapse = lapse(d); m.relay = d.q8.rows.length; m.blocks = d.q6.rows.length; m.rno = d.q8.rows.filter(q => q.doc === false).length; m.abn = d.q7.y ? 1 : 0;
-      Object.keys(d.q5.vals).forEach(c => { const v = d.q5.vals[c]; if (!/^\d+$/.test(v)) return; if (p[c] !== undefined && +v > p[c]) { up[c] = +v - p[c]; m.rise += up[c]; } p[c] = +v; }); m.up = up; out[r.code + '|' + r.date] = m; });
+      Object.keys(d.q5.vals).forEach(c => { const v = d.q5.vals[c]; if (!/^\d+$/.test(v)) return; if (p[c] !== undefined && +v > p[c] && !(/^(Earlier reading was wrong|Counter changed or reset)/.test(NS.why(d)) && r.flags.some(f => f.k === 'q5.' + c))) { up[c] = +v - p[c]; m.rise += up[c]; } p[c] = +v; }); m.up = up; out[r.code + '|' + r.date] = m; });
     return memo.daily = out;
   }
   function safety(days, sec, end) {
@@ -691,7 +713,7 @@ const NS = {
       const ev = [].concat(...day.map(r => events(r).map(e => [r, e]))), top = Object.values(one).sort((a, b) => b.rise - a.rise)[0], multi = D.secs.length > 1 && !B.sec;
       return head('Safety today', `Station data of ${NS.dmy(B.date)}`, secSel() + `${dateBox('date', 'Date', B.date, oldest())}<a class="btn" target="_blank" rel="noopener" href="${esc(wa(share(x, day, miss)))}">Share on WhatsApp</a><button type="button" class="btn" data-print>Print report</button>`)
       + (D.role === 'TI' || asTI() ? work(st, miss, all, can) : '')
-      + tiles(x, (k, t) => k === 'rise' && top && top.rise ? 'Most at ' + esc(top.code) + ', ' + top.rise : t)
+      + tiles(x, (k, t) => k !== 'rise' ? t : top && top.rise ? 'Most at ' + esc(top.code) + ', ' + top.rise : B.date === D.start ? 'Base readings taken' : t)
       + `<div class="g2">${card('Safety points to close', mode2 ? D.master ? 'Each Divisional TI closes his own sections. You can also close any point.' : 'You close these separately, even after the TI has closed them' : D.view ? 'A point stays here until both the TI and the Divisional TI close it' : '', `<div class="pills">${[['day', 'This day'], ['all', 'All open']].concat(mode2 ? [['ti', 'Closed by TI'], ['no', 'Pending with TI']] : []).map(p => `<button type="button" data-pts="${p[0]}" class="${B.pts === p[0] ? 'on' : ''}">${p[1]} ${set[p[0]].length}</button>`).join('')}</div>` + (list.slice(0, lim).map(point).join('') || none('No safety point pending.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''))}
       ${card('What happened', 'Failures, blocks, relay room and other entries', ev.length ? ev.slice(0, B.more ? 400 : 8).map(q => evRow(q[0], q[1], 1)).join('') + (ev.length > 8 && !B.more ? `<button type="button" class="btn wide" data-more>Show all ${ev.length}</button>` : '') : none('Normal working at all stations that reported.'))}</div>
       ${card(multi ? 'Section position' : 'Station position', 'Stronger colour means more. Tap a row to open it.', multi ? heat(Object.values(secs), 'Section', 'sec') : heat(Object.values(one), 'Station', 'stn'))}
@@ -710,7 +732,7 @@ const NS = {
       return head(esc(s.code), `${esc(s.sec)} section, ${NS.dmy(first)} to ${NS.dmy(z.last)}, ${plural(N, 'report')}`, hist() + daySel() + `<input id="stn" class="sel inp" list="stl" placeholder="Find station" aria-label="Find station" autocomplete="off"><datalist id="stl">${D.stations.map(q => `<option value="${esc(q.code)}">${esc(q.sec)}</option>`).join('')}</datalist><button type="button" class="btn" data-sec="${esc(s.sec)}">Whole section</button>`)
       + tiles(x, (k, t) => t)
       + `<div class="g2">${card('Nine safety checks', 'Position over this period', N ? nine.map((q, i) => `<div class="nine"><i class="${q[3] ? 'n' : q[1] ? 'no' : 'yes'}">${i + 1}</i><b>${q[0]}</b><span>${esc(q[2])}</span></div>`).join('') : none('No report yet.'))}
-      ${card('Counters', 'Daily rise. Ask about sudden or steady increase.', cn.length ? cn.map(q => { const v = rs.filter(r => /^\d+$/.test(r.d.q5.vals[q] || '')).slice(-31).map(r => +r.d.q5.vals[q]), up = v.slice(1).map((w, i) => Math.max(0, w - v[i])); return `<div class="ctr"><b>${esc(q)}</b>${spark(up)}<span>${esc(lastR.d.q5.vals[q] || 'Not given')}<small>${up.length ? 'rise ' + up.reduce((a, b) => a + b, 0) : 'first reading'}</small></span></div>`; }).join('') : none('No readings yet.'))}</div>`
+      ${card('Counters', 'The first reading sent by the station is the base. Every rise is counted from it.', cn.length ? cn.map(q => { const rq = rs.filter(r => /^\d+$/.test(r.d.q5.vals[q] || '')), up = rq.map(r => (daily()[r.code + '|' + r.date].up || {})[q] || 0).slice(-31), ba = (s.base[q] || [])[0], la = all.filter(r => /^\d+$/.test(r.d.q5.vals[q] || '')).pop(), tot = la ? NS.sinceBase(s.base[q], la.date, +la.d.q5.vals[q]) : null; return `<div class="ctr"><b>${esc(q)}</b>${spark(up)}<span>${esc(lastR.d.q5.vals[q] || 'Not given')}<small>${tot === null ? 'rise ' + up.reduce((a, b) => a + b, 0) : la.date === ba[0] ? 'base reading' : 'total rise ' + tot}</small></span>${ba ? `<small class="cbs">Base ${('00000' + ba[1]).slice(-6)} on ${NS.dmy(ba[0])}${s.base[q].length > 1 ? `, new base ${('00000' + s.base[q][s.base[q].length - 1][1]).slice(-6)} on ${NS.dmy(s.base[q][s.base[q].length - 1][0])}` : ''}. In this period: ${rq.reduce((a, r) => a + ((daily()[r.code + '|' + r.date].up || {})[q] || 0), 0)}</small>` : ''}</div>`; }).join('') : none('No readings yet.'))}</div>`
       + card('Daily record', 'Each box is one day. Tap it to see the report and photo.', `<div class="cal">${Array.from({ length: span }, (_, i) => { const dt = NS.addDays(first, i), q = state(s.code, dt); return `<button type="button" class="${q[0]}" data-day2="${dt}" title="${NS.dmy(dt)}: ${q[1]}" aria-label="${NS.dmy(dt)}: ${q[1]}"></button>`; }).join('')}</div>${KEY}`)
       + `<div class="g2">${card('History', 'Newest first', ev.slice(0, B.more ? 300 : 8).map(q => evRow(q[0], q[1])).join('') + (ev.length > 8 && !B.more ? `<button type="button" class="btn wide" data-more>Show all ${ev.length}</button>` : '') || none('Only normal working reported so far.'))}<div class="stack">${card('Safety points to close', '', op.slice(0, B.more ? 200 : 5).map(point).join('') + (op.length > 5 && !B.more ? `<button type="button" class="btn wide" data-more>Show all ${op.length}</button>` : '') || none('Nothing pending.'))}${card('Action taken', 'Closing remarks of the TI and the Divisional TI', rem.map(a => `<div class="ev one"><b>${d5(a.id.split('|')[1])}</b><p>${esc(a.t)}<br><strong>${esc(a.remark)}</strong> <span class="mut">${a.d ? 'Divisional TI' : 'TI'}, ${esc(a.by)}</span></p></div>`).join('') || none('No remarks yet.'))}</div></div>`;
     },
