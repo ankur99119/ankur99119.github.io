@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Nav Sanraksha Report, all stations</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#0e1420);--card:light-dark(#fff,#182133);--ink:light-dark(#121826,#eef1f7);--dim:light-dark(#565e6e,#a7b0c2);--line:light-dark(#cfcfc9,#33405a);--main:light-dark(#0b3a82,#12408a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif}
+header{background:var(--main);color:#fff;padding:22px 0 24px}.w{max-width:620px;margin:auto;padding:0 16px}
+h1{margin:0;font-size:29px;line-height:1.15;font-weight:800}header p{margin:4px 0 0;color:#d5e1f7}
+label{display:block;font-weight:600;margin:20px 0 6px}label small,.note small{color:var(--dim);font-weight:400}
+input{width:100%;min-height:54px;font:inherit;font-size:22px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 14px}
+input::placeholder{color:var(--dim);font-weight:400;letter-spacing:0;text-transform:none}
+h2{font-size:15px;margin:20px 0 8px;color:var(--dim);font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+a{display:flex;align-items:center;justify-content:center;min-height:50px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;font-weight:600}
+a.on{background:var(--main);border-color:var(--main);color:#fff}
+:focus-visible{outline:3px solid #e09a2b;outline-offset:2px}
+.note{background:var(--card);border-radius:10px;padding:12px 14px;margin:18px 0 0}[hidden]{display:none!important}footer{height:40px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>नव संरक्षा रिपोर्ट</h1><p>Nav Sanraksha Report, Delhi Division</p></div></header>
+<main class="w">
+<p class="note" id="n" hidden>अभी जाँच चल रही है। पूरा फॉर्म भरकर भेजें। यह डेटा जनवरी की रिपोर्ट में नहीं गिना जाएगा। <small>Checking is in progress. Fill and send the full form. This data will not count in the January reports.</small></p>
+<label for="q">अपने स्टेशन का कोड लिखें और नीचे उस पर टैप करें <small>Type your station code, then tap it below</small></label>
+<input id="q" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="जैसे / like NDLS">
+<p class="note" id="x" hidden>यह कोड नहीं मिला। कोड दोबारा देखें या अपने TI से पूछें। <small>Code not found. Check it or ask your TI.</small></p>
+<div id="l"></div></main><footer></footer>
+<script>
+const S = {"NDLS":"NDLS HNZM TKJ LPNR DSJ BRSQ PTNR DBSI ANDI SSB NNO GHE",
+"DLI":"DLI GZB DKZ SZM DSA SBB ANVT CYZ GUH MUD MDNR NO MUZ",
+"DEC":"DEE DEC PM BWSN GGN GHH PT JSKA PTRD IHP KIP FN MNAR",
+"FDB":"OKA TKD JNC FDB FDN BVH PYLA AST PWL",
+"SNP":"BHD HUK NUR RDDE SNP SLKN RUG GNU BDMJ SMK MOHR",
+"PNP":"DWNA PNP BBDE BHMW BHUL KURN MLDE SFDE PKDE NLH MDLA GHNA PPDE",
+"ROK":"BGZ ASE SPZ KRZ ABO ROK SMF KHV KZH JNA GKG PLHW MHRI JHJ DGHL DBHL MKMN MAHM MLKN GRHI",
+"JIND":"JJT KIU BSPH JIND BZO UCA GSO NRW DHY DTN KIY KLE JCY PHWR",
+"SMQL":"KEX BPM BTU KPKI KQL SMQL HID THBN NNX RPMN MNZ TPZ",
+"MUT":"PRTP MTC MUT PQY DRLA SKF KAT MSP JDW MOZ BMHR RNA DBD THJ NGL",
+"JHL":"TUN HMQ JHL BRZ BLZ NPX MSZ SSZ MAUR MASK KTF KZW",
+"KKDE":"GRA BZJT KUN BZK TRR NLKR AMN KKDE DHKR DPP DHZM SHDM MOY"}, q = document.getElementById('q'), l = document.getElementById('l');
+l.innerHTML = Object.keys(S).map(s => `<section><h2>${s} section</h2><div class="g">${S[s].split(' ').map(c => `<a href="ss${c.toLowerCase()}" data-c="${c}">${c}</a>`).join('')}</div></section>`).join('');
+/* Shown only until reporting begins. */
+document.getElementById('n').hidden = new Date(Date.now() + 198e5).toISOString().slice(0, 10) > '2026-12-31';
+const find = () => { const v = q.value.toUpperCase().replace(/[^A-Z]/g, ''); let n = 0; document.querySelectorAll('section').forEach(s => { let k = 0; s.querySelectorAll('a').forEach(a => { const ok = a.dataset.c.startsWith(v); a.hidden = !ok; a.classList.toggle('on', a.dataset.c === v); if (ok) k++; }); s.hidden = !k; n += k; }); document.getElementById('x').hidden = n > 0; return v; };
+q.addEventListener('input', find); addEventListener('pageshow', find);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = document.querySelector('a.on'); if (a) location.href = a.href; } });
+</script>
+</body>
+</html>
