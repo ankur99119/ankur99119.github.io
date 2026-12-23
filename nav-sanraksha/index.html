@@ -110,7 +110,7 @@ const NS = {
   dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); },
   isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')); },
   dmy(s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; },
-  mins(t) { return /^\d{2}:\d{2}$/.test(t || '') ? (+t.slice(0, 2)) * 60 + (+t.slice(3)) : null; },
+  mins(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(t || '') ? (+t.slice(0, 2)) * 60 + (+t.slice(3)) : null; },
   dur(a, b) { const x = NS.mins(a), y = NS.mins(b); if (x === null || y === null) return null; return y >= x ? y - x : y + 1440 - x; },
   abn(q) { return [q.type, q.time && 'at ' + q.time, q.train && 'train ' + q.train].filter(Boolean).join(', ') + (q.type && q.detail ? ': ' : '') + q.detail; },
   blank(counters) {
@@ -151,7 +151,8 @@ const NS = {
   counterCheck(vals, hist, date) {
     const past = NS.prevCounters(hist, date), out = {};
     Object.keys(vals).forEach(c => {
-      const seen = past.filter(h => /^\d+$/.test(h.v[c] || '')), v = vals[c];
+      const seen = past.filter(h => /^\d+$/.test(h.v[c] || '')), v = vals[c], nx = (hist || []).filter(h => h.d > date && /^\d+$/.test(h.v[c] || '')).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+      if (/^\d{6}$/.test(v) && nx && +v > +nx.v[c]) { out[c] = { prev: seen.length ? +seen[0].v[c] : null, next: +nx.v[c], delta: null, state: 'over' }; return; }
       if (!/^\d{6}$/.test(v) || !seen.length) { out[c] = { prev: seen.length ? +seen[0].v[c] : null, delta: null, state: 'ok' }; return; }
       const prev = +seen[0].v[c], gap = Math.max(1, NS.dayDiff(seen[0].d, date)), delta = +v - prev, ds = [];
       for (let i = 0; i + 1 < seen.length; i++) { const x = (+seen[i].v[c] - +seen[i + 1].v[c]) / Math.max(1, NS.dayDiff(seen[i + 1].d, seen[i].d)); if (x >= 0) ds.push(x); }
@@ -237,6 +238,7 @@ const NS = {
     Object.keys(cc).forEach(c => {
       const x = cc[c];
       if (x.state === 'less') add('q5.' + c, 3, 5, c + ' reads lower than last time (' + x.prev + ' to ' + d.q5.vals[c] + '). Reason: ' + (NS.why(d) || 'none'));
+      if (x.state === 'over') add('q5.' + c, 2, 5, c + ' reads higher than the next day (' + d.q5.vals[c] + ', next day ' + ('00000' + x.next).slice(-6) + '). Reason: ' + (NS.why(d) || 'none'));
       if (x.state === 'jump') add('q5.' + c, 2, 5, c + ' rose by ' + x.delta + ' (usual about ' + Math.round(x.avg) + ' a day). Reason: ' + (NS.why(d) || 'none'));
     });
     d.q6.rows.forEach((r, i) => {
@@ -328,7 +330,7 @@ const NS = {
     if (!user) return { err: 'यह लिंक मान्य नहीं है। अपने TI से नया लिंक लें। / This link is not valid. Ask your TI for a new one.' };
     if (user.err) return user;
     /* A Divisional TI with sections sees and closes those only. Without sections he is the master. */
-    const master = user.role === 'DTI' && !(user.secs || []).filter(Boolean).length, wide = master || user.role === 'VIEW';
+    const master = user.role === 'DTI' && !user.own && !(user.secs || []).filter(Boolean).length, wide = master || user.role === 'VIEW';
     const all = db.stations(), scope = user.role === 'SS' ? all.filter(s => s.code === user.code) : all.filter(s => wide || user.secs.indexOf(s.sec) >= 0);
     if (action === 'hello') return { role: user.role, name: user.name, code: user.code || '' };
     const lastDay = NS.addDays(today, -1);
@@ -339,7 +341,7 @@ const NS = {
       if (action === 'load') {
         const dates = []; for (let d = lastDay; d >= oldest; d = NS.addDays(d, -1)) dates.push({ d, sent: s.hist.some(h => h.d === d) });
         /* Station links are open to anyone who knows them, so no staff names go out with them. */
-        const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }, ...['pmeL', 'refL', 'campL'].map(k => ({ [k]: (h.s[k] || []).map(() => '*') }))) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/([:,]) SM [^,]+,?/, '$1').replace(/,\s*$/, '') }) : a;
+        const open = user.role === 'SS', hist = open ? s.hist.map(h => h.s ? Object.assign({}, h, { s: Object.assign({}, h.s, { detail: '' }, ...['pmeL', 'refL', 'campL'].map(k => ({ [k]: (h.s[k] || []).map(() => '*') }))) }) : h) : s.hist, plain = a => open ? Object.assign({}, a, { t: a.t.replace(/[:,] SM .*$/, '') }) : a;
         return { station: { code: s.code, name: s.name, sec: s.sec, counters: s.counters, hist }, dates, start: cfg.start, cutoff: cfg.cutoff, near: all.map(x => x.code), remarks: db.actions(s.code).filter(a => a.date >= cfg.start).slice(-3).reverse().map(plain) };
       }
       const date = String(p.date || ''); if (!NS.isDate(date) || date > lastDay || date < oldest) return { err: 'यह तारीख नहीं भरी जा सकती / This date cannot be filled' };
@@ -370,7 +372,7 @@ const NS = {
       const m = String(p.id || '').split('|'), remark = String(p.remark || '').replace(/\s+/g, ' ').trim().slice(0, 300), s = scope.filter(x => x.code === m[0])[0];
       if (!s || !NS.isDate(m[1])) return { err: 'Point not found' }; if (remark.length < 5) return { err: 'Write what was checked or done' };
       const r = db.reports(m[1]).filter(x => x.code === m[0] && x.date === m[1])[0], f = r && r.flags.filter(x => x.k === m[2])[0]; if (!f) return { err: 'Point not found' };
-      const own = user.role === 'DTI', id = m.slice(0, 3).join('|'), was = db.actions(s.code).filter(a => a.id.replace(/\|D$/, '') === id && NS.byD(a) === own)[0]; if (was) return { err: was.by === user.name ? 'You have already closed this' : 'Already closed by ' + was.by };
+      const own = user.role === 'DTI', id = m.slice(0, 3).join('|'), was = db.actions(s.code).filter(a => a.id.replace(/\|D$/, '') === id && NS.byD(a) === own && a.t === f.t)[0]; if (was) return { err: was.by === user.name ? 'You have already closed this' : 'Already closed by ' + was.by };
       db.saveAction({ at: db.now(), id: id + (own ? '|D' : ''), code: s.code, sec: s.sec, date: m[1], t: f.t, by: user.name, remark }); return { ok: 1 };
     }
     if (action === 'links') return { links: scope.map(s => ({ code: s.code, name: s.name, sec: s.sec, mobile: s.mobile || '' })), tis: user.role === 'DTI' ? db.tis('TI').filter(t => t.sec.split(',').some(q => secs[q.trim()])).map(t => master ? t : { name: t.name, sec: t.sec, mobile: t.mobile }) : [], dtis: master ? db.tis('DTI') : [] };
@@ -424,7 +426,7 @@ const NS = {
   const listQ = q => YN(q + '.y', F.d[q].y) + rowsQ(q);
   const chks = () => `<p class="lab" style="margin-top:12px">पहले टिक करें: कौन से रजिस्टर जाँचे? <small>First tick the registers you checked</small></p><div class="pick chk">${NS.REGS.map(x => { const on = F.d.q2.chk.indexOf(x[0]) >= 0; return `<button type="button" data-chk="${x[0]}" aria-pressed="${on}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${x[2]}</button>`; }).join('')}</div><p class="lab" style="margin-top:16px">क्या इनमें कटिंग, ओवरराइटिंग या व्हाइटनर मिला? <small>Any found in these?</small></p>`;
   /* Silent unless the number looks wrong against the last report. */
-  const cntNote = c => { const v = F.d.q5.vals[c]; if (v && v !== 'NA' && !/^\d{6}$/.test(v)) return `<span class="warn">पूरे 6 अंक लिखें <small>${/^\d*$/.test(v) ? v.length + ' of 6 digits' : 'Digits only'}</small></span>`; const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.state === 'less' ? `<span class="warn">पिछली रीडिंग ${x.prev} से कम है, दोबारा देखें <small>Less than last reading</small></span>` : x.state === 'jump' ? `<span class="warn">पिछली रीडिंग से ${x.delta} बढ़ा, दोबारा देखें <small>Unusual rise, check again</small></span>` : ''; };
+  const cntNote = c => { const v = F.d.q5.vals[c]; if (v && v !== 'NA' && !/^\d{6}$/.test(v)) return `<span class="warn">पूरे 6 अंक लिखें <small>${/^\d*$/.test(v) ? v.length + ' of 6 digits' : 'Digits only'}</small></span>`; const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date)[c]; return x.state === 'less' ? `<span class="warn">पिछली रीडिंग ${x.prev} से कम है, दोबारा देखें <small>Less than last reading</small></span>` : x.state === 'over' ? `<span class="warn">अगले दिन की रीडिंग ${('00000' + x.next).slice(-6)} से ज़्यादा है, दोबारा देखें <small>More than the next day's reading</small></span>` : x.state === 'jump' ? `<span class="warn">पिछली रीडिंग से ${x.delta} बढ़ा, दोबारा देखें <small>Unusual rise, check again</small></span>` : ''; };
   const ready = () => NS.clean(F.d, F.st.counters);
   const odd = () => { const x = NS.counterCheck(F.d.q5.vals, F.st.hist, F.date); return Object.keys(x).some(c => x[c].state !== 'ok'); };
   const TOPIC = [['फेलियर', 'Failures'], ['कटिंग / ओवरराइटिंग', 'Cutting or overwriting'], ['प्राइवेट नंबर बुक', 'Private Number Book'], ['शंटिंग ऑर्डर', 'Shunting orders'], ['काउंटर', 'Counters'], ['ब्लॉक', 'Blocks'], ['असामान्य घटना', 'Abnormality'], ['रिले रूम', 'Relay room'], ['स्टाफ ड्यू', 'Staff due']];
@@ -480,7 +482,7 @@ const NS = {
     prog();
   }
   const canFix = () => !!(F.back && D && D.role === 'DTI'), locked = () => F.dates.some(x => x.d === F.date && x.sent) && !canFix();
-  const redraw = () => { const y = scrollY; form(); scrollTo(0, y); };
+  const redraw = () => { const y = scrollY, a = [...document.querySelectorAll('section.q[id]')].find(q => q.getBoundingClientRect().bottom > 80), t = a && a.getBoundingClientRect().top; form(); scrollTo(0, y); const b = a && document.getElementById(a.id); if (b) scrollBy(0, b.getBoundingClientRect().top - t); };
   const save = () => mem.set(draftKey(), JSON.stringify(F.d));
   const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = JSON.parse(JSON.stringify(Object.assign(NS.blank([]).q9, h.s))); F.pre = true; } };
   function openDay(date) {
@@ -544,13 +546,13 @@ const NS = {
   const keepRaw = () => { if (BOOT.api) { try { sessionStorage.setItem('ns1:d', JSON.stringify([auth.k, RAW])); } catch (e) { sessionStorage.removeItem('ns1:d'); } } };
   function take(r) {
     const back = n => [NS.addDays(r.today, -n), r.start].sort()[1];
-    if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps) }); }
+    if (r.days === 8 && RAW && RAW.days === 90 && RAW.start === r.start && NS.dayDiff(RAW.today, r.today) < 8) { const a = back(90), z = back(8), old = d => d >= a && d < z; r = Object.assign({}, r, { days: 90, reps: RAW.reps.filter(x => old(x[1])).concat(r.reps) }); }
     RAW = r; keepRaw();
     const sec = {}; r.stations.forEach(s => sec[s[0]] = s[2]);
     D = { today: r.today, last: NS.addDays(r.today, -1), now: r.now, start: r.start, cutoff: r.cutoff, view: r.view, master: r.master, resp: r.resp || [], role: r.role, name: r.name, full: r.days === 90 || r.start >= NS.addDays(r.today, -8), stations: r.stations.map(s => ({ code: s[0], name: s[1], sec: s[2], base: s[3] || {} })), secOf: sec, reps: r.reps.map(x => NS.unpack(x, sec[x[0]])).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), acts: r.acts.map(a => ({ id: a[0].replace(/\|D$/, ''), d: NS.byD({ id: a[0], by: a[2] }), at: a[1], by: a[2], remark: a[3], t: a[4] })) };
     index();
   }
-  function index() { ver++; memo = {}; D.by = {}; D.reps.forEach(r => D.by[r.code + '|' + r.date] = r); D.done = {}; D.doneD = {}; D.acts.forEach(a => (a.d ? D.doneD : D.done)[a.id] = a); D.secs = [...new Set(D.stations.map(s => s.sec))]; }
+  function index() { ver++; memo = {}; D.by = {}; D.reps.forEach(r => D.by[r.code + '|' + r.date] = r); D.done = {}; D.doneD = {}; const ft = {}; D.reps.forEach(r => r.flags.forEach(f => ft[r.code + '|' + r.date + '|' + f.k] = f.t)); D.acts.forEach(a => { if (ft[a.id] === undefined || ft[a.id] === a.t) (a.d ? D.doneD : D.done)[a.id] = a; }); D.secs = [...new Set(D.stations.map(s => s.sec))]; }
   let memo = {};
   const agg = (days, sec, end) => { const k = [days, sec || '', end || ''].join(); return memo[k] || (memo[k] = NS.aggregate(D.reps, D.stations.filter(s => !sec || s.sec === sec), D.acts, D.start, end || D.today, days)); };
   const total = (a, k) => a.secs.reduce((x, s) => x + s[k], 0), expd = a => a.secs.reduce((x, s) => x + s.n * a.span, 0);
@@ -561,12 +563,16 @@ const NS = {
     F = null; const back = keep && B;
     if (!back) { B = { tab: 'today', from: '', to: '', date: '', sec: '', stn: '', pts: 'day', more: 0, closing: '' }; app.className = 'bd'; app.innerHTML = '<div class="view"><div class="kpis">' + '<div class="kpi sk"></div>'.repeat(4) + '</div><div class="card sk" style="height:260px"></div></div>'; }
     let saved = null; if (!D && auth.p && BOOT.api) { try { const c = JSON.parse(sessionStorage.getItem('ns1:d') || 'null'); if (c && c[0] === auth.k) saved = c[1]; } catch (e) { saved = null; } }
-    if (saved) take(saved); else if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) { try { sessionStorage.removeItem('ns1:p'); sessionStorage.removeItem('ns1:d'); } catch (e) { auth.x = 0; } return r.pin ? pin(r.err) : fail(r.err); } if (BOOT.api) { try { if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; } mem.set('ns1:r', auth.k.slice(0, 10) + ' ' + r.role); if (BOOT.keep && !ID) BOOT.keep(auth.k); } take(r); }
+    if (saved) take(saved); else if (!D || !back) { let r; try { r = await call('all', { days: 8 }); } catch (e) { return fail(NET); } if (r.err) { try { sessionStorage.removeItem('ns1:p'); sessionStorage.removeItem('ns1:d'); } catch (e) { auth.x = 0; } if (/^d?ti/.test(ID)) { mem.del(idKey()); auth = { k: '', p: '' }; return pin(TIQ, TIH(), esc(r.err), true); } return r.pin ? pin(r.err) : fail(r.err); } if (BOOT.api) { try { if (auth.p) sessionStorage.setItem('ns1:p', auth.k + ' ' + auth.p); } catch (e) { auth.x = 0; } mem.set('ns1:r', auth.k.slice(0, 10) + ' ' + r.role); if (BOOT.keep && !ID) BOOT.keep(auth.k); } take(r); }
     if (!B.date) B.date = D.last; if (D.secs.length === 1) B.sec = D.secs[0];
     shell(); if (D.role === 'DTI') getLinks(); if (saved || !D.full) more();
   }
-  async function more() { try { const r = await call('all', { days: D.full ? 8 : 90 }); if (r.err) return; const typing = document.activeElement && document.activeElement.id === 'rem'; take(r); if (!F && !typing) view(true); } catch (e) { return; } }
+  let asked = Date.now();
+  async function more() { asked = Date.now(); try { const r = await call('all', { days: D.full && NS.dayDiff(D.today, ist()) < 7 ? 8 : 90 }); if (r.err || !D || !B) return; const el = document.activeElement, typing = B.closing || (el && /^(INPUT|SELECT)$/.test(el.tagName) && el.closest('#view')), last = D.last; take(r); if (B.date === last) B.date = D.last; if (!F && !typing) view(true); } catch (e) { return; } }
   setInterval(() => { if (D && !F && !document.hidden && !B.closing) more(); }, 300000);
+  /* A page left open overnight must move to the new date by itself. What was typed is kept on the phone. */
+  const born = ist(), wake = () => { if (document.hidden || !BOOT.api || navigator.onLine === false) return; if (F) { if (!F.back && !F.busy && ist() !== born) location.reload(); } else if (D && B && !B.closing && Date.now() - asked > 60000) more(); };
+  document.addEventListener('visibilitychange', wake); setInterval(wake, 60000 * 7);
 
   function shell() {
     const kpi = D.role !== 'TI' && !ID;
@@ -578,7 +584,7 @@ const NS = {
     const v = $('#view'); if (!v) return; const y = scrollY;
     document.querySelectorAll('.snav,.mtabs').forEach(n => { n.innerHTML = tabs().map(t => `<button type="button" data-tab="${t[0]}" class="${t[0] === B.tab ? 'on' : ''}" ${t[0] === B.tab ? 'aria-current="page"' : ''}>${t[1]}</button>`).join(''); });
     v.innerHTML = D.last < D.start && B.tab !== 'links' ? `<div class="card pad"><h2>Reporting starts on ${NS.dmy(NS.addDays(D.start, 1))}</h2><p class="mut">Stations will report for ${NS.dmy(D.start)} by ${esc(D.cutoff)}.</p></div>` : (asTI() ? `<div class="asb"><p><b>TI/${esc(B.as)}, ${esc(B.who)}</b> This is what he sees. You are still in your own login.</p><button type="button" class="btn sm" data-unas>Back to my view</button></div>` : '') + V[B.tab]();
-    scrollTo(0, stay ? y : 0); say();
+    if (B.tab === 'names') findName(); scrollTo(0, stay ? y : 0); say();
   }
   const getLinks = () => { if (B.links || B.asked) return; const b = B; b.asked = 1; call('links').then(r => { b.asked = 0; if (r.err) return; b.links = r.links; b.tis = r.tis || []; b.dtis = r.dtis || []; if (B === b && !F && !b.closing && ['links', 'today', 'pend'].indexOf(b.tab) >= 0) view(true); }).catch(() => { b.asked = 0; }); };
   const go = (tab, o) => { Object.assign(B, { tab, more: 0, closing: '' }, o || {}); if (tab === 'links') getLinks(); if (F) { F = null; shell(); } else view(); };
@@ -694,7 +700,7 @@ const NS = {
       const more = !B.old && D.start < NS.addDays(D.today, -90);
       return head('Names', `${B.sec ? esc(B.sec) + ' section' : 'Whole division'}, ${NS.dmy(g.a)} to ${NS.dmy(g.z)}`, hist() + secSel() + daySel())
       + `<div class="pills asp" role="group" aria-label="Reason">${F1.map(f => { const n = all.filter(f[2]).length; return n || !f[0] || f === cur ? `<button type="button" data-nk="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]} ${n}</button>` : ''; }).join('')}</div>`
-      + card('Staff named in reports', 'As written by the station. Tap a name to see every date, reason and what was done.', `<div class="nfind"><input id="nmq" class="sel inp" placeholder="Find a name or station" aria-label="Find a name or station" autocomplete="off"><button type="button" class="btn" data-ncsv>Download list</button>${more ? '<button type="button" class="btn" data-old>Load older record</button>' : ''}</div>` + (list.slice(0, lim).map(row).join('') || none('No name in this period.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''));
+      + card('Staff named in reports', 'As written by the station. Tap a name to see every date, reason and what was done.', `<div class="nfind"><input id="nmq" class="sel inp" value="${esc(B.q || '')}" placeholder="Find a name or station" aria-label="Find a name or station" autocomplete="off"><button type="button" class="btn" data-ncsv>Download list</button>${more ? '<button type="button" class="btn" data-old>Load older record</button>' : ''}</div>` + (list.slice(0, lim).map(row).join('') || none('No name in this period.')) + (list.length > lim ? `<button type="button" class="btn wide" data-more>Show all ${list.length}</button>` : ''));
     },
     today() {
       const st = D.stations.filter(s => !B.sec || s.sec === B.sec), day = st.map(s => D.by[s.code + '|' + B.date]).filter(Boolean), miss = st.filter(s => !D.by[s.code + '|' + B.date]), dm = daily(), x = zero(), secs = {}, one = {}; st.forEach(s => { one[s.code] = Object.assign({ code: s.code }, zero()); secs[s.sec] = secs[s.sec] || Object.assign({ sec: s.sec }, zero()); }); day.forEach(r => { const m = dm[r.code + '|' + r.date]; addTo(x, m); addTo(secs[r.sec], m); addTo(one[r.code], m); });
@@ -755,10 +761,10 @@ const NS = {
   function printDay() {
     const st = D.stations.filter(s => !B.sec || s.sec === B.sec), p = document.createElement('div'); p.className = 'paper';
     p.innerHTML = `<h1>Nav Sanraksha, Delhi Division${B.sec ? ', ' + esc(B.sec) + ' section' : ''}</h1><p>Station data of ${NS.dmy(B.date)}</p><table><tr><th>Station</th><th>Report</th><th>Counters</th><th>PN book</th><th>Shunting</th></tr>${st.map(s => { const r = D.by[s.code + '|' + B.date]; return r ? `<tr><td><b>${esc(s.code)}</b></td><td>${events(r).map(e => '<b>' + e[0] + ':</b> ' + esc(e[2])).join('<br>') || 'NIL'}</td><td>${Object.keys(r.d.q5.vals).map(c => esc(c) + ' ' + esc(r.d.q5.vals[c])).join(', ')}</td><td>${r.d.q3.ok === null ? 'Not given' : r.d.q3.ok ? 'Proper' : 'Not proper'}</td><td>${esc(r.d.q4.n)}</td></tr>` : `<tr><td><b>${esc(s.code)}</b></td><td colspan="4">Not received</td></tr>`; }).join('')}</table>`;
-    document.body.append(p); document.body.classList.add('printing'); print(); document.body.classList.remove('printing'); p.remove();
+    document.body.append(p); document.body.classList.add('printing'); const end = () => { removeEventListener('afterprint', end); document.body.classList.remove('printing'); p.remove(); }; addEventListener('afterprint', end); setTimeout(end, 60000); p.addEventListener('click', end); print();
   }
-  const fail = t => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
-  const pin = (t, h, n, two) => { app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px">${two ? '<label for="code">अपना 6 अंकों का कोड डालें / Enter your 6-digit code<br><small>सिर्फ पहली बार, यह आपके WhatsApp संदेश में है। / First time only. It is in your WhatsApp message.</small></label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px">' : ''}<button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
+  const fail = t => { F = null; app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(t)}</h2><p style="margin-top:16px"><button type="button" data-retry>दोबारा कोशिश करें / Try again</button></p></main>`; };
+  const pin = (t, h, n, two) => { F = null; app.className = ''; app.innerHTML = `<main class="wrap slim done"><h2>${esc(h || 'Nav Sanraksha')}</h2><form data-pin style="margin-top:16px"><label for="pin">${esc(t)}</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin:8px 0 12px">${two ? '<label for="code">अपना 6 अंकों का कोड डालें / Enter your 6-digit code<br><small>सिर्फ पहली बार, यह आपके WhatsApp संदेश में है। / First time only. It is in your WhatsApp message.</small></label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" style="margin:8px 0 12px">' : ''}<button class="pri">खोलें / Open</button>${n ? `<p class="dim" style="margin-top:12px">${n}</p>` : ''}</form></main>`; };
   const TIQ = 'अपना 10 अंकों का मोबाइल नंबर डालें / Enter your 10-digit mobile number', TIH = () => ID[0] === 'd' ? 'Divisional TI Nav Sanraksha' : 'TI/' + ID.slice(2).toUpperCase() + ' Nav Sanraksha';
   async function start() {
     if (BOOT.api && !auth.k && !ID) return fail('यह हिस्सा खोलने के लिए अपना निजी लिंक एक बार खोलें। / Open your private link once on this device to use this section.');
@@ -790,7 +796,7 @@ const NS = {
       return;
     }
     if ('retry' in d) start(); if (!B || !D) return;
-    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { e.target.closest('button').disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) return toast(r.err); B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pp) { B.pp = d.pp; B.more = 0; view(true); } else if ('own' in d) { B.own = B.own === d.own ? '' : d.own; if (B.own) B.pp = B.own[0]; B.more = 0; view(true); } else if (d.mine) { B.own = 'd|' + d.mine.replace(/\s/g, ''); B.pp = 'd'; go('pend'); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
+    if (d.tab) go(d.tab); else if (d.stn) go('station', { stn: d.stn, more: 0 }); else if (d.sec) go('section', { ssec: d.sec }); else if ('nk' in d) { B.nk = d.nk; B.more = 0; view(true); } else if ('ncsv' in d) namesCsv(); else if ('old' in d) { t.disabled = true; const r = await call('names', {}).catch(() => ({ err: NET })); if (r.err) { t.disabled = false; return toast(r.err); } B.old = r.rows; B.from = D.start; memo.people = null; view(true); } else if (d.asp) { B.asp = d.asp; view(true); } else if (d.pp) { B.pp = d.pp; B.more = 0; view(true); } else if ('own' in d) { B.own = B.own === d.own ? '' : d.own; if (B.own) B.pp = B.own[0]; B.more = 0; view(true); } else if (d.mine) { B.own = 'd|' + d.mine.replace(/\s/g, ''); B.pp = 'd'; go('pend'); } else if (d.pts) { B.pts = d.pts; B.more = 0; view(true); } else if ('more' in d) { B.more = 1; view(true); }
     else if (d.as) go('today', { as: d.as, who: d.who, sec: d.as, ssec: d.as, stn: '', date: D.last, pts: 'day' }); else if ('unas' in d) go('links', { as: '', who: '', sec: '', ssec: '', stn: '' });
     else if (d.fill) { if ($('dialog') && $('dialog').open) $('dialog').close(); const l = D.reps.filter(r => r.code === d.fill), c = l.length ? Object.keys(l[l.length - 1].d.q5.vals) : []; if (!c.length) { app.className = 'f'; app.innerHTML = `<header class="band"><div class="wrap slim"><h1>${esc(d.fill)} नव संरक्षा रिपोर्ट</h1><p class="dim">खुल रहा है… / Opening…</p></div></header>`; } openForm(d.fill, true, d.d || B.date, c.length ? { code: d.fill, counters: c, hist: l.map(r => ({ d: r.date, v: r.d.q5.vals })), start: D.start, cutoff: D.cutoff, today: D.today } : null); } else if ('open' in d) { B.closing = d.open; view(true); if (d.open) $('#rem').focus({ preventScroll: true }); } else if (d.day2) dayBox(B.stn, d.day2); else if ('x' in d) $('dialog').close(); else if ('print' in d) printDay(); else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch (x) { toast('Could not copy. Use the WhatsApp button.'); } }
     else if ('kpi' in d) { location.href = '../delhi-division-dashboard/'; }
@@ -803,13 +809,14 @@ const NS = {
     if (d.cnt) { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; F.d.q5.vals[d.cnt] = v; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
   app.addEventListener('click', e => { if (e.target.type === 'date' && e.target.closest('.dbox')) { try { e.target.showPicker(); } catch (x) { return; } } });
-  app.addEventListener('input', e => { if (e.target.id === 'nmq') { const q = e.target.value.trim().toLowerCase(); if (q && !B.more && $('[data-more]')) { B.more = 1; view(true); $('#nmq').value = e.target.value; $('#nmq').focus(); } document.querySelectorAll('.nmr').forEach(n => { n.hidden = q && n.dataset.q.indexOf(q) < 0; }); } });
+  function findName() { const q = (B.q || '').trim().toLowerCase(); document.querySelectorAll('.nmr').forEach(n => { n.hidden = !!q && n.dataset.q.indexOf(q) < 0; }); }
+  app.addEventListener('input', e => { if (e.target.id === 'nmq') { B.q = e.target.value; if (B.q.trim() && !B.more && $('[data-more]')) { B.more = 1; view(true); const n = $('#nmq'); n.focus(); n.setSelectionRange(B.q.length, B.q.length); } else findName(); } });
   function namesCsv() {
     const q = t => { t = String(t); return '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"'; }, rows = [['Name', 'Station', 'Section', 'Reason', 'Date', 'Details', 'Status', 'TI remark', 'Divisional TI remark']];
     namesIn().forEach(p => p.l.forEach(x => { const a = D.done[x.id], b = D.doneD[x.id]; rows.push([p.n, p.code, p.sec, NS.KIND[x.w], NS.dmy(x.date), x.t, isDue(x.w) ? x.end ? 'Not in due list from ' + NS.dmy(x.end) : 'Still due on ' + NS.dmy(x.last) : a && b ? 'Closed by both' : a ? 'Closed by TI' : b ? 'Closed by Divisional TI' : 'Open', a ? a.remark : '', b ? b.remark : '']); }));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'Nav Sanraksha names ' + NS.dmy(D.last) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  app.addEventListener('change', e => { const t = e.target; if (t.id === 'sec') { B[B.tab === 'section' ? 'ssec' : 'sec'] = t.value; B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
+  app.addEventListener('change', e => { const t = e.target; if (t.id === 'sec') { if (B.tab === 'section') B.ssec = t.value; else { B.sec = t.value; if (t.value) B.ssec = t.value; B.own = ''; } B.more = 0; view(true); } if ((t.id === 'from' || t.id === 'to') && t.value) { const g = range(); let a = t.id === 'from' ? t.value : g.a, z = t.id === 'to' ? t.value : g.z; if (a > z) { if (t.id === 'from') z = a; else a = z; } B.from = a; B.to = z === D.last ? '' : z; B.more = 0; view(true); } if (t.id === 'date' && t.value) { B.date = t.value > D.last ? D.last : t.value < D.start ? D.start : t.value; B.more = 0; view(true); } if (t.id === 'stn') { const c = t.value.trim().toUpperCase(); if (D.secOf[c]) go('station', { stn: c }); else toast('No station with code ' + c); } });
   app.addEventListener('submit', async e => {
     e.preventDefault(); const d = e.target.dataset;
     if ('pin' in d) {
@@ -820,7 +827,7 @@ const NS = {
       const r = await ask('enter', { id: ID, code: v, pass: $('#code').value.trim() }).catch(() => ({ err: NET, pin: 1 })); if (r.err) { pin(r.err, TIH(), '', true); $('#pin').value = v; return; }
       auth.k = r.k; auth.p = v; mem.set(idKey(), r.k + ' ' + sum(v)); return board();
     }
-    if (d.close) { const remark = $('#rem').value.trim(), r = await call('close', { id: d.close, remark }).catch(() => ({ err: NET })); if (r.err) return toast(r.err); const id = d.close, m = id.split('|'), q = D.by[m[0] + '|' + m[1]], f = q.flags.find(x => x.k === m[2]); RAW.acts.push([id + (D.role === 'DTI' ? '|D' : ''), D.now, D.name, remark, f.t]); keepRaw(); D.acts.push({ id, d: D.role === 'DTI', at: D.now, by: D.name, remark, t: f.t }); index(); B.closing = ''; view(true); toast(D.role === 'TI' ? 'Closed by you. The Divisional TI will close it separately.' : 'Closed by you.' + (D.done[id] ? '' : ' It stays open for the TI.')); }
+    if (d.close) { const remark = $('#rem').value.trim(), sv = e.target.querySelector('.pri2'); if (sv.disabled) return; if (remark.length < 5) return toast('Write what was checked or done'); sv.disabled = true; sv.textContent = 'Saving'; const r = await call('close', { id: d.close, remark }).catch(() => ({ err: 'No connection. Please try again.' })); if (r.err) { sv.disabled = false; sv.textContent = 'Save'; return toast(r.err); } const id = d.close, m = id.split('|'), q = D.by[m[0] + '|' + m[1]], f = q.flags.find(x => x.k === m[2]); RAW.acts.push([id + (D.role === 'DTI' ? '|D' : ''), D.now, D.name, remark, f.t]); keepRaw(); D.acts.push({ id, d: D.role === 'DTI', at: D.now, by: D.name, remark, t: f.t }); index(); B.closing = ''; view(true); toast(D.role === 'TI' ? 'Closed by you. The Divisional TI will close it separately.' : 'Closed by you.' + (D.done[id] ? '' : ' It stays open for the TI.')); }
   });
   window.nsOpen = a => { RAW = null; auth = a; D = null; B = null; start(); };
   if (!EMBED) { const t = mem.get('ddtheme'); if (t) document.documentElement.dataset.theme = t; }
