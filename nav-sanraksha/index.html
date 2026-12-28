@@ -29,7 +29,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media print{.noprint{display:none!important}body{background:#fff;color:#000}table{font-size:10px}.band{background:none;color:#000}}
 .bd .pn td:first-child,.bd .pn th:first-child{text-align:left}.pn td small{display:block;font-size:12px}.bd .pn .lnk{justify-content:flex-start;text-align:left}.pn tr.on{background:var(--sf2)}.pn .rm{display:inline-block;font-size:12px;padding:4px 0;color:var(--s1);text-decoration:underline}.bd .pn th:first-child{width:38%}
 .lockd h2{color:var(--good,#16805a)}.lockd p{margin-top:10px}
-.ins td small{display:block;font-size:12px}.ins .bad{color:var(--critt,var(--crit))}
+.ins td small{display:block;font-size:12px}.ins td .by{font-weight:600;overflow-wrap:anywhere}.ins .bad{color:var(--critt,var(--crit))}
 </style>
 </head>
 <body>
@@ -116,7 +116,7 @@ const NS = {
   abn(q) { return [q.type, q.time && 'at ' + q.time, q.train && 'train ' + q.train].filter(Boolean).join(', ') + (q.type && q.detail ? ': ' : '') + q.detail; },
   blank(counters) {
     const v = {}; counters.forEach(c => v[c] = '');
-    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, sm: '', detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] }, insp: { ti: '', off: '' } };
+    return { name: '', q1: { y: null, rows: [] }, q2: { y: null, rows: [], chk: '' }, q3: { ok: null, page: '', sm: '', detail: '' }, q4: { n: '', ok: null, sm: '', detail: '' }, q5: { vals: v, why: '', whyD: '' }, q6: { y: null, rows: [] }, q7: { y: null, type: '', time: '', train: '', detail: '' }, q8: { y: null, rows: [] }, q9: { y: null, pme: '', ref: '', camp: '', detail: '', pmeL: [], refL: [], campL: [] }, insp: { ti: '', off: '', by: '' } };
   },
   ROWS: {
     q1: { s: ['gear', 'type', 'from', 'to', 'tn', 'tm', 'trains', 'remarks', 'authNo', 'authSm'], b: ['fixed', 'auth', 'authOk'] },
@@ -146,7 +146,7 @@ const NS = {
     o.q9 = { y: b(g('q9').y), pme: num(g('q9').pme), ref: num(g('q9').ref), camp: num(g('q9').camp), detail: s(g('q9').detail), pmeL: [], refL: [], campL: [] };
     if (o.q9.y) ['pme', 'ref', 'camp'].forEach(k => { const l = g('q9')[k + 'L']; o.q9[k + 'L'] = Array.isArray(l) ? l.map(x => s(x, 60)).filter(Boolean).slice(0, 60) : []; });
     if (['pme', 'ref', 'camp'].some(k => Array.isArray(g('q9')[k + 'L']) && !o.q9.detail)) ['pme', 'ref', 'camp'].forEach(k => { o.q9[k] = o.q9[k + 'L'].length ? String(o.q9[k + 'L'].length) : ''; });
-    ['ti', 'off'].forEach(k => { const v = s(g('insp')[k], 10); o.insp[k] = NS.isDate(v) ? v : ''; });
+    ['ti', 'off'].forEach(k => { const v = s(g('insp')[k], 10); o.insp[k] = NS.isDate(v) ? v : ''; }); o.insp.by = s(g('insp').by, 60);
     return o;
   },
   prevCounters(hist, date) { return (hist || []).filter(h => h.d < date).sort((a, b) => a.d < b.d ? 1 : -1); },
@@ -220,12 +220,14 @@ const NS = {
     if (d.q6.rows.some(r => r.how === 'Authority' && r.authOk === false && !r.authSm)) add(6, 'अथॉरिटी बनाने वाले का नाम लिखें', 'Write who prepared the authority');
     if (d.q8.rows.some(r => r.doc === false && !r.sm)) add(8, 'ड्यूटी वाले SM का नाम लिखें', 'Write the name of the SM on duty');
     if (['ti', 'off'].some(k => d.insp[k] && ((today && d.insp[k] > today) || d.insp[k] < '2015-01-01'))) add(10, 'निरीक्षण की तारीख सही लिखें, आज के बाद की नहीं', 'Correct the inspection date. It cannot be after today');
+    if (d.insp.off && !d.insp.by) add(10, 'निरीक्षण करने वाले अधिकारी का पदनाम लिखें', 'Write the designation of the officer who inspected');
+    if (d.insp.by && !d.insp.off) add(10, 'अधिकारी के निरीक्षण की तारीख लिखें', 'Write the date of the officer’s inspection');
     return e;
   },
   /* Last inspection dates of a station. A blank keeps the earlier date; a later report replaces it. */
   nextInsp(old, i, date) {
-    const o = Object.assign({ ti: '', tiD: '', off: '', offD: '' }, old || {});
-    ['ti', 'off'].forEach(k => { if (i[k] && date >= (o[k + 'D'] || '')) { o[k] = i[k]; o[k + 'D'] = date; } }); return o;
+    const o = Object.assign({ ti: '', tiD: '', off: '', offD: '', by: '' }, old || {});
+    ['ti', 'off'].forEach(k => { if (i[k] && date >= (o[k + 'D'] || '')) { o[k] = i[k]; o[k + 'D'] = date; if (k === 'off') o.by = i.by || ''; } }); return o;
   },
   /* Points the TI must look at. sev 3 = act today, 2 = check, 1 = verify when convenient. */
   flags(d, hist, date) {
@@ -473,7 +475,7 @@ const NS = {
     const d = ready();
     app.className = 'f';
     app.innerHTML = `<header class="band"><div class="wrap slim"><h1>एक बार जाँच लें</h1><p class="dim">${esc(F.st.code)}, दिनांक ${NS.dmy(F.date)} (00:00 से 24:00 बजे)<br>Check your answers before sending</p></div></header>
-    <main class="wrap slim"><section class="q">${brief(d).map((x, i) => `<div class="rv ${x[0] ? '' : 'at'}"><i>${i + 1}</i><div><b>${TOPIC[i][0]}</b> <small>${TOPIC[i][1]}</small><p>${esc(x[1])}</p></div><button type="button" data-goto="${i + 1}" aria-label="${TOPIC[i][1]}: change">बदलें</button></div>`).join('')}<div class="rv"><i>•</i><div><b>निरीक्षण की तारीखें</b> <small>Inspection dates</small><p>सेक्शनल TI: ${NS.dmy(d.insp.ti) || 'नहीं भरी'}<br>ऑपरेटिंग अधिकारी: ${NS.dmy(d.insp.off) || 'नहीं भरी'}</p></div><button type="button" data-goto="10" aria-label="Inspection dates: change">बदलें</button></div><p class="mt">भरने वाले: <b>${esc(d.name)}</b></p><p class="note"><b>भेजने के बाद रिपोर्ट बदली नहीं जा सकेगी।</b> सब जाँच कर ही भेजें। <small>After sending, the report cannot be changed. Check everything first.</small></p></section>
+    <main class="wrap slim"><section class="q">${brief(d).map((x, i) => `<div class="rv ${x[0] ? '' : 'at'}"><i>${i + 1}</i><div><b>${TOPIC[i][0]}</b> <small>${TOPIC[i][1]}</small><p>${esc(x[1])}</p></div><button type="button" data-goto="${i + 1}" aria-label="${TOPIC[i][1]}: change">बदलें</button></div>`).join('')}<div class="rv"><i>•</i><div><b>निरीक्षण की तारीखें</b> <small>Inspection dates</small><p>सेक्शनल TI: ${NS.dmy(d.insp.ti) || 'नहीं भरी'}<br>अधिकारी: ${NS.dmy(d.insp.off) || 'नहीं भरी'}${d.insp.off && d.insp.by ? ', ' + esc(d.insp.by) : ''}</p></div><button type="button" data-goto="10" aria-label="Inspection dates: change">बदलें</button></div><p class="mt">भरने वाले: <b>${esc(d.name)}</b></p><p class="note"><b>भेजने के बाद रिपोर्ट बदली नहीं जा सकेगी।</b> सब जाँच कर ही भेजें। <small>After sending, the report cannot be changed. Check everything first.</small></p></section>
     <div class="send two"><button type="button" data-goto="1">वापस / Back</button><button type="button" class="pri" data-send ${F.busy ? 'disabled' : ''}>${F.busy ? 'भेजा जा रहा है…' : 'रिपोर्ट भेजें / Send'}</button></div></main>`;
   }
   function form() {
@@ -486,7 +488,7 @@ const NS = {
     ${F.remarks.length ? `<div class="note"><b>TI / मंडल TI की टिप्पणी</b> <small>Replies to your reports</small>${F.remarks.map(r => `<p style="margin-top:6px">${NS.dmy(r.date)}: ${esc(r.t)}<br><b>${esc(r.remark)}</b></p>`).join('')}</div>` : ''}
     ${lk ? '</main>' : `<section class="q" id="q0">${inp('name', 'रिपोर्ट भरने वाले का नाम', 'Name of the person filling this report', { m: 60 })}${errs(0)}</section>
     ${Q(dt).map((q, i) => `<section class="q" id="q${i + 1}"><p class="tp"><i>${i + 1}</i><b>${TOPIC[i][0]}</b><small>${TOPIC[i][1]}</small><em>✓ पूरा</em></p><h2>${q[0]}</h2><p class="en">${q[1]}</p>${q[2]()}${errs(i + 1)}</section>`).join('')}
-    <section class="q" id="q10"><p class="tp"><b>नोट: निरीक्षण की तारीखें</b><small>Note: inspection dates</small></p><p class="en">नया निरीक्षण हो तो ही तारीख बदलें। Change a date only after a new inspection.</p><div class="row">${inp('insp.ti', 'सेक्शनल TI का पिछला निरीक्षण', 'Last sectional TI inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('ti')}${inp('insp.off', 'ऑपरेटिंग अधिकारी का पिछला निरीक्षण', 'Last operating officer inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('off')}</div>${errs(10)}</section>
+    <section class="q" id="q10"><p class="tp"><b>नोट: निरीक्षण की तारीखें</b><small>Note: inspection dates</small></p><p class="en">नया निरीक्षण हो तो ही तारीख बदलें। Change a date only after a new inspection.</p><div class="row">${inp('insp.ti', 'सेक्शनल TI का पिछला निरीक्षण', 'Last sectional TI inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('ti')}${inp('insp.off', 'अधिकारी का पिछला निरीक्षण', 'Last officer’s inspection', { t: 'date', w: 1, x: `min="2015-01-01" max="${ist()}"` })}${dmLine('off')}${inp('insp.by', 'किस अधिकारी ने निरीक्षण किया? पदनाम लिखें', 'Inspected by, designation of officer', { w: 1, m: 60, h: 'जैसे Sr.DOM' })}</div>${errs(10)}</section>
     <datalist id="nms">${known2().map(n => `<option value="${esc(n)}">`).join('')}</datalist><datalist id="near">${F.near.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="send"><button type="button" class="pri" data-review>आगे बढ़ें और जाँचें / Continue</button></div></main>`}`;
     prog();
@@ -497,7 +499,7 @@ const NS = {
   const redraw = () => { const y = scrollY, a = [...document.querySelectorAll('section.q[id]')].find(q => q.getBoundingClientRect().bottom > 80), t = a && a.getBoundingClientRect().top; form(); scrollTo(0, y); const b = a && document.getElementById(a.id); if (b) scrollBy(0, b.getBoundingClientRect().top - t); };
   const save = () => mem.set(draftKey(), JSON.stringify(F.d));
   const carry = () => { const h = NS.prevCounters(F.st.hist, F.date)[0]; if (h && h.s && h.s.y !== null) { F.d.q9 = JSON.parse(JSON.stringify(Object.assign(NS.blank([]).q9, h.s))); F.pre = true; } };
-  const carryInsp = () => { const i = F.st.insp || {}; ['ti', 'off'].forEach(k => { if (!F.d.insp[k] && i[k]) F.d.insp[k] = i[k]; }); };
+  const carryInsp = () => { const i = F.st.insp || {}; ['ti', 'off'].forEach(k => { if (!F.d.insp[k] && i[k]) F.d.insp[k] = i[k]; }); if (!F.d.insp.by && i.by && F.d.insp.off === i.off) F.d.insp.by = i.by; };
   function openDay(date) {
     F.date = date; F.done = false; F.errs = []; F.rev = false; F.pre = false; F.d = NS.blank(F.st.counters); F.d.name = F.back ? '' : mem.get('ns1:name') || '';
     let o = null; try { o = JSON.parse(mem.get(draftKey()) || 'null'); } catch (e) { o = null; }
@@ -528,7 +530,7 @@ const NS = {
     if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, insp: r.station.insp, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
-    { const a = me.st.insp || {}, b = r.station.insp || {}; ['ti', 'off'].forEach(q => { if (b[q] && (!me.d.insp[q] || me.d.insp[q] === a[q])) { me.d.insp[q] = b[q]; const x = $('#f-insp-' + q); if (x) { x.value = b[q]; document.querySelector(`[data-dm="${q}"]`).textContent = 'चुनी गई तारीख: ' + NS.dmy(b[q]); } } }); }
+    { const a = me.st.insp || {}, b = r.station.insp || {}; ['ti', 'off'].forEach(q => { if (b[q] && (!me.d.insp[q] || me.d.insp[q] === a[q])) { me.d.insp[q] = b[q]; const x = $('#f-insp-' + q); if (x) { x.value = b[q]; document.querySelector(`[data-dm="${q}"]`).textContent = 'चुनी गई तारीख: ' + NS.dmy(b[q]); } if (q === 'off') { me.d.insp.by = b.by || ''; const y = $('#f-insp-by'); if (y) y.value = me.d.insp.by; } } }); }
     Object.assign(me, { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks });
     const cur = r.dates.find(x => x.d === me.date); if (!cur) return openDay(r.dates[0].d);
     if (!same) me.d = NS.clean(me.d, r.station.counters); if (me.d.q9.y === null) carry();
@@ -716,7 +718,7 @@ const NS = {
       const th = (q, t) => `<th><button type="button" class="lnk" data-ik="${q}" aria-pressed="${k === q}">${t}${k === q ? ' ↓' : ''}</button></th>`;
       return head('Inspections', `${B.sec ? esc(B.sec) + ' section' : D.view || D.master ? 'Whole division' : 'Your sections'}, latest dates written by the stations`, secSel())
       + `<div class="pills">${F3.map(f => `<button type="button" data-iq="${f[0]}" class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${f[1]}${f[0] ? ' ' + st.filter(f[2]).length : ''}</button>`).join('')}</div>`
-      + card('Last inspection of each station', 'Longest ago first. Tap a heading to sort by it. A new date from the station replaces the old one.', list.length ? `<div class="tw"><table class="tb ins"><thead><tr><th>Station</th>${th('ti', 'Sectional TI')}${th('off', 'Operating officer')}</tr></thead><tbody>${list.slice(0, lim).map(s => `<tr><td><button type="button" class="lnk" data-stn="${esc(s.code)}">${esc(s.code)}</button><small class="mut">${esc(s.sec)}</small></td><td>${cell(s.insp.ti, 1)}</td><td>${cell(s.insp.off)}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? '<button type="button" class="btn wide" data-more>Show all</button>' : ''}` : none('No station here.'));
+      + card('Last inspection of each station', 'Longest ago first. Tap a heading to sort by it. A new date from the station replaces the old one.', list.length ? `<div class="tw"><table class="tb ins"><thead><tr><th>Station</th>${th('ti', 'Sectional TI')}${th('off', 'Officer')}</tr></thead><tbody>${list.slice(0, lim).map(s => `<tr><td><button type="button" class="lnk" data-stn="${esc(s.code)}">${esc(s.code)}</button><small class="mut">${esc(s.sec)}</small></td><td>${cell(s.insp.ti, 1)}</td><td>${cell(s.insp.off)}${s.insp.off && s.insp.by ? `<small class="by">${esc(s.insp.by)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>${list.length > lim ? '<button type="button" class="btn wide" data-more>Show all</button>' : ''}` : none('No station here.'));
     },
     names() {
       const g = range(), all = namesIn(), F1 = [['', 'All names', () => 1], ['bad', 'Working lapses', p => p.bad], ['rep', 'More than once', p => p.bad > 1]].concat(Object.keys(NS.KIND).filter(k => k !== 'due').map(k => [k, NS.KIND[k], p => p.l.some(x => x.w === k || (x.w === 'due' && isDue(k)))])), cur = F1.find(f => f[0] === (B.nk || '')) || F1[0], list = all.filter(cur[2]), lim = B.more ? 1000 : 30;
@@ -830,7 +832,7 @@ const NS = {
   app.addEventListener('click', e => { const tr = e.target.closest('tr[data-stn],tr[data-sec]'); if (tr && !e.target.closest('button') && !F) { if (tr.dataset.stn) go('station', { stn: tr.dataset.stn }); else go('section', { ssec: tr.dataset.sec }); } });
   app.addEventListener('input', e => {
     const d = e.target.dataset; if (!F) return; F.touched = true;
-    if (d.in) { put(d.in, e.target.value); const dm = /^insp\.(ti|off)$/.exec(d.in); if (dm) document.querySelector(`[data-dm="${dm[1]}"]`).textContent = dmText(dm[1]); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; F.d.q4.sm = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
+    if (d.in) { if (d.in === 'insp.off') { /* A new date means a new inspection, so the earlier officer is not kept. */ const i = F.st.insp || {}; if (i.off && F.d.insp.off === i.off && F.d.insp.by === i.by && e.target.value !== i.off) { F.d.insp.by = ''; $('#f-insp-by').value = ''; } } put(d.in, e.target.value); const dm = /^insp\.(ti|off)$/.exec(d.in); if (dm) document.querySelector(`[data-dm="${dm[1]}"]`).textContent = dmText(dm[1]); if (d.in === 'q4.n') { if (!(+e.target.value > 0)) { F.d.q4.ok = null; F.d.q4.detail = ''; F.d.q4.sm = ''; } $('#shunt').innerHTML = shunt(); } save(); prog(); }
     if (d.cnt) { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; F.d.q5.vals[d.cnt] = v; F.st.counters.forEach(c => { document.querySelector(`[data-note="${c}"]`).innerHTML = cntNote(c); }); if (!!$('#why').firstChild !== odd()) $('#why').innerHTML = why(); save(); prog(); }
   });
   app.addEventListener('click', e => { if (e.target.type === 'date' && e.target.closest('.dbox')) { try { e.target.showPicker(); } catch (x) { return; } } });
