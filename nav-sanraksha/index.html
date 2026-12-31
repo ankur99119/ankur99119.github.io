@@ -511,7 +511,7 @@ const NS = {
   /* What is already known about a station: kept from last time, or written in its link. */
   function known() {
     if (!BOOT.api) return null;
-    try { const c = JSON.parse(mem.get(cacheKey()) || 'null'); if (c && c.code && c.counters.length) return c; } catch (e) { mem.del(cacheKey()); }
+    try { const c = JSON.parse(mem.get(cacheKey()) || 'null'); if (c && c.code && c.counters.length) { /* Whatever a phone remembers from the trial days is not carried into the first real report. */ if (ist() > '2026-12-31' && !(c.start >= '2026-12-31')) { c.hist = []; c.insp = null; c.start = '2026-12-31'; } return c; } } catch (e) { mem.del(cacheKey()); }
     const s = LINK.get('s') || '', c = (LINK.get('c') || '').split('.').filter(x => /^[A-Z0-9]{1,8}$/.test(x)); return /^[A-Z0-9]{1,8}$/.test(s) && c.length ? { code: s, counters: c, hist: [] } : ID && window.NS_C ? { code: ID.slice(2).toUpperCase(), counters: window.NS_C.split('.'), hist: [] } : null;
   }
   const noDates = r => fail(r.station.code + ' नव संरक्षा रिपोर्ट। लिंक सही है। रिपोर्ट ' + NS.dmy(NS.addDays(r.start, 1)) + ' से शुरू होगी। / ' + r.station.code + ' link is working. Reporting starts on ' + NS.dmy(NS.addDays(r.start, 1)) + '.');
@@ -530,10 +530,10 @@ const NS = {
     if (!back && BOOT.api) mem.set(cacheKey(), JSON.stringify({ code: r.station.code, counters: r.station.counters, hist: r.station.hist, insp: r.station.insp, start: r.start, cutoff: r.cutoff, near: r.near }));
     if (!me) { F = { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks, back, errs: [] }; return openDay((r.dates.find(x => x.d === date) || r.dates[0]).d); }
     if (me.busy || me.done) return; const same = r.station.counters.join() === me.st.counters.join(), was = me.dates.find(x => x.d === me.date).sent;
-    { const a = me.st.insp || {}, b = r.station.insp || {}; ['ti', 'off'].forEach(q => { if (b[q] && (!me.d.insp[q] || me.d.insp[q] === a[q])) { me.d.insp[q] = b[q]; const x = $('#f-insp-' + q); if (x) { x.value = b[q]; document.querySelector(`[data-dm="${q}"]`).textContent = 'चुनी गई तारीख: ' + NS.dmy(b[q]); } if (q === 'off') { me.d.insp.by = b.by || ''; const y = $('#f-insp-by'); if (y) y.value = me.d.insp.by; } } }); }
+    { const a = me.st.insp || {}, b = r.station.insp || {}; ['ti', 'off'].forEach(q => { if ((b[q] || a[q]) && (!me.d.insp[q] || me.d.insp[q] === a[q])) { me.d.insp[q] = b[q] || ''; const x = $('#f-insp-' + q); if (x) { x.value = b[q] || ''; document.querySelector(`[data-dm="${q}"]`).textContent = dmText(q); } if (q === 'off') { me.d.insp.by = b.by || ''; const y = $('#f-insp-by'); if (y) y.value = me.d.insp.by; } } }); }
     Object.assign(me, { st: r.station, dates: r.dates, cutoff: r.cutoff, near: r.near, remarks: r.remarks });
     const cur = r.dates.find(x => x.d === me.date); if (!cur) return openDay(r.dates[0].d);
-    if (!same) me.d = NS.clean(me.d, r.station.counters); if (me.d.q9.y === null) carry();
+    const q9was = JSON.stringify(me.d.q9); if (!same) me.d = NS.clean(me.d, r.station.counters); if (me.pre) { /* Filled from an earlier report: the server's copy decides, not the phone's. */ me.d.q9 = NS.blank([]).q9; me.pre = false; } if (me.d.q9.y === null) carry(); if (JSON.stringify(me.d.q9) !== q9was) { const el = $('#q9'); if (el && me.touched) redraw(); }
     if (!me.touched || !same || was !== cur.sent) redraw(); else if ($('.f .days')) { $('.f .days').innerHTML = daysHtml(); me.st.counters.forEach(c => { const n = document.querySelector(`[data-note="${c}"]`); if (n) n.innerHTML = cntNote(c); }); prog(); }
   }
   const showErrs = () => { F.rev = false; form(); $('#q' + F.errs[0][0]).scrollIntoView(); toast(F.errs.length + ' जगह जानकारी बाकी है / Please complete the marked places'); };
